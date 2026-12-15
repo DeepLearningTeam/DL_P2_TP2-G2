@@ -1,6 +1,6 @@
 # Modelo CNN
 
-O modelo necessário é a versão de cinco classes de `resnet50_seed1.keras` (CNN v2), publicada na Release [`modelo-cnn-v2`](https://github.com/DeepLearningTeam/Assistente-de-doen-as-da-vinha/releases/tag/modelo-cnn-v2). Instalar e confirmar o hash conforme as [instruções de setup](../../README.md#32-modelo-da-cnn). O destino é:
+O modelo necessário é a versão de cinco classes de `resnet50_seed1.keras` (CNN v2), publicada na Release [`modelo-cnn-v2`](https://github.com/DeepLearningTeam/DL_P2_TP2-G2/releases/tag/modelo-cnn-v2). Instalar e confirmar o hash conforme as [instruções de setup](../../README.md#32-modelo-da-cnn). O destino é:
 
 ```text
 data/modelo_keras_cnn/resnet50_seed1.keras

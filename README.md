@@ -2,6 +2,8 @@
 
 **Aprendizagem Profunda Aplicada · TP2 · Grupo 2**
 
+> **Continuidade.** Este repositório continua, a partir do commit `6c25e40`, o trabalho de [Assistente-de-doen-as-da-vinha](https://github.com/DeepLearningTeam/Assistente-de-doen-as-da-vinha), onde está o histórico de desenvolvimento até 15/12/2026, acessível aos docentes. Os commits citados até essa data no `AI_LOG.md` e nos restantes ficheiros referem-se a esse repositório.
+
 ## 1. Objetivo
 
 A aplicação ajuda a interpretar uma fotografia de uma folha de videira e a esclarecer perguntas sobre viticultura em português. Nos modos com RAG, procura passagens no corpus, explica a informação e liga as afirmações à página e data da fonte. Quando a evidência é insuficiente, indica-o na conversa.
@@ -9,7 +11,7 @@ A aplicação ajuda a interpretar uma fotografia de uma folha de videira e a esc
 ## 2. Estrutura do repositório
 
 ```text
-Assistente-de-doen-as-da-vinha/
+DL_P2_TP2-G2/
 ├── README.md, PROTOCOLO.md, AI_LOG.md
 ├── app/                      Interface Gradio
 ├── src/                      Visão, corpus, índice e conversa
@@ -47,7 +49,7 @@ Colocar os ficheiros do Drive em `ficheiros_setup/`, na raiz do projeto. O model
 | Ficheiro | Local | Utilização |
 |---|---|---|
 | `qdrant_local.zip` | [Drive](https://drive.google.com/drive/folders/1rrQeDM4d3ef8CIaXXux9xyR92oFZcY3C) | [Índice pronto](#33-índice-dos-documentos) dos documentos, para os modos com RAG |
-| `resnet50_seed1.keras` | [Release](https://github.com/DeepLearningTeam/Assistente-de-doen-as-da-vinha/releases/tag/modelo-cnn-v2) | [Modelo da CNN](#32-modelo-da-cnn), para analisar fotografias nos modos com CNN |
+| `resnet50_seed1.keras` | [Release](https://github.com/DeepLearningTeam/DL_P2_TP2-G2/releases/tag/modelo-cnn-v2) | [Modelo da CNN](#32-modelo-da-cnn), para analisar fotografias nos modos com CNN |
 | `fieldvitis.zip` | [Drive](https://drive.google.com/drive/folders/1rrQeDM4d3ef8CIaXXux9xyR92oFZcY3C) | Fotografias de folhas de videira para a [avaliação de imagens](#35-ficheiros-para-o-estudo) |
 | `outro.zip` | [Drive](https://drive.google.com/drive/folders/1rrQeDM4d3ef8CIaXXux9xyR92oFZcY3C) | Imagens da classe `Outro` para preparar os dados de avaliação |
 | `docs_do_corpus.zip` | [Drive](https://drive.google.com/drive/folders/1rrQeDM4d3ef8CIaXXux9xyR92oFZcY3C) | [Importação opcional dos PDF](#71-importar-os-pdf), para construir o índice localmente |
@@ -118,7 +120,7 @@ O Ollama tem de estar a correr sempre que a aplicação é utilizada. A aplicaç
 
 ### 3.2. Modelo da CNN
 
-O modelo de imagem, `resnet50_seed1.keras` (ResNet50 seed 1, cinco classes), está publicado na Release [`modelo-cnn-v2`](https://github.com/DeepLearningTeam/Assistente-de-doen-as-da-vinha/releases/tag/modelo-cnn-v2) (283 MB). O código de treino está em [`estudo/treino_cnn/`](estudo/treino_cnn/README.md). Os comandos seguintes colocam o modelo em `data/modelo_keras_cnn/resnet50_seed1.keras` e mostram o seu SHA-256. Se o ficheiro já estiver em `ficheiros_setup/`, é copiado; caso contrário, é descarregado da Release:
+O modelo de imagem, `resnet50_seed1.keras` (ResNet50 seed 1, cinco classes), está publicado na Release [`modelo-cnn-v2`](https://github.com/DeepLearningTeam/DL_P2_TP2-G2/releases/tag/modelo-cnn-v2) (283 MB). O código de treino está em [`estudo/treino_cnn/`](estudo/treino_cnn/README.md). Os comandos seguintes colocam o modelo em `data/modelo_keras_cnn/resnet50_seed1.keras` e mostram o seu SHA-256. Se o ficheiro já estiver em `ficheiros_setup/`, é copiado; caso contrário, é descarregado da Release:
 
 **Windows PowerShell**
 
@@ -127,7 +129,7 @@ $modelo = '.\data\modelo_keras_cnn\resnet50_seed1.keras'
 if (Test-Path '.\ficheiros_setup\resnet50_seed1.keras') {
     Copy-Item '.\ficheiros_setup\resnet50_seed1.keras' $modelo
 } else {
-    $urlModelo = 'https://github.com/DeepLearningTeam/Assistente-de-doen-as-da-vinha/releases/download/modelo-cnn-v2/resnet50_seed1.keras'
+    $urlModelo = 'https://github.com/DeepLearningTeam/DL_P2_TP2-G2/releases/download/modelo-cnn-v2/resnet50_seed1.keras'
     Invoke-WebRequest -Uri $urlModelo -OutFile $modelo
 }
 (Get-FileHash $modelo -Algorithm SHA256).Hash
@@ -140,7 +142,7 @@ if [ -f ./ficheiros_setup/resnet50_seed1.keras ]; then
     cp ./ficheiros_setup/resnet50_seed1.keras ./data/modelo_keras_cnn/
 else
     curl -L -o ./data/modelo_keras_cnn/resnet50_seed1.keras \
-        https://github.com/DeepLearningTeam/Assistente-de-doen-as-da-vinha/releases/download/modelo-cnn-v2/resnet50_seed1.keras
+        https://github.com/DeepLearningTeam/DL_P2_TP2-G2/releases/download/modelo-cnn-v2/resnet50_seed1.keras
 fi
 shasum -a 256 ./data/modelo_keras_cnn/resnet50_seed1.keras
 ```

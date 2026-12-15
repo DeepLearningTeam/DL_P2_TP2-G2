@@ -32,7 +32,7 @@ Os ficheiros são cópias exatas, byte a byte, do repositório [`franciscorafael
 
 O notebook de treino escolhe a ResNet50 seed 1 (`MODELO_APP`, `SEED_APP`). A rejeição por confiança usa o percentil 5 da confiança nas folhas bem classificadas da validação, arredondado a 0,58 (`LIMIAR_CONFIANCA` em `src/cnn_resnet.py`).
 
-O modelo, `resnet50_seed1.keras` (SHA-256 `385083d14e04fb23a4bfde46737eae4e06d5f4e9ff731ee36ba5779f946c7d8e`), está publicado na Release [`modelo-cnn-v2`](https://github.com/DeepLearningTeam/Assistente-de-doen-as-da-vinha/releases/tag/modelo-cnn-v2). A instalação na aplicação está na [secção 3.2 do README](../../README.md#32-modelo-da-cnn).
+O modelo, `resnet50_seed1.keras` (SHA-256 `385083d14e04fb23a4bfde46737eae4e06d5f4e9ff731ee36ba5779f946c7d8e`), está publicado na Release [`modelo-cnn-v2`](https://github.com/DeepLearningTeam/DL_P2_TP2-G2/releases/tag/modelo-cnn-v2). A instalação na aplicação está na [secção 3.2 do README](../../README.md#32-modelo-da-cnn).
 
 ## Resultados do treino
 
