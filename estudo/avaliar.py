@@ -282,7 +282,7 @@ def avaliar_respostas_imagem(args):
             )
             return {**resposta.model_dump(), "imagem_na_geracao_final": tem_foto}
         gravar_item(pasta, modo, dados, calcular)
-    print(f"Respostas guardadas em {pasta}; comparar por avaliação humana.")
+    print(f"Respostas guardadas em {pasta}; comparar por anotação.")
 
 
 def main():

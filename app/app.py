@@ -2,8 +2,9 @@
 import argparse
 import html
 import logging
+import os
 import re
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
@@ -20,6 +21,29 @@ PAGINA = Path(__file__).resolve().parent
 SEM_VISUAL = '<p class="painel-vazio">Anexar uma fotografia para obter a hipótese visual.</p>'
 SEM_FONTES = '<p class="painel-vazio">As referências da última resposta aparecem aqui.</p>'
 DGAV = "https://www.dgav.pt/medicamentos/conteudo/produtos-fitofarmaceuticos/divulgacao/"
+MESES = ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
+# Preferências de apresentação, só no navegador.
+JS_INICIO = """() => {
+  const raiz = document.documentElement;
+  raiz.dataset.tema = localStorage.getItem("vinha-tema") || "claro";
+  raiz.dataset.lateral = localStorage.getItem("vinha-lateral") || "aberta";
+  raiz.dataset.evidencia = localStorage.getItem("vinha-evidencia") || "aberta";
+}"""
+JS_TEMA = """() => {
+  const raiz = document.documentElement;
+  raiz.dataset.tema = raiz.dataset.tema === "escuro" ? "claro" : "escuro";
+  localStorage.setItem("vinha-tema", raiz.dataset.tema);
+}"""
+JS_LATERAL = """() => {
+  const raiz = document.documentElement;
+  raiz.dataset.lateral = raiz.dataset.lateral === "recolhida" ? "aberta" : "recolhida";
+  localStorage.setItem("vinha-lateral", raiz.dataset.lateral);
+}"""
+JS_EVIDENCIA = """() => {
+  const raiz = document.documentElement;
+  raiz.dataset.evidencia = raiz.dataset.evidencia === "recolhida" ? "aberta" : "recolhida";
+  localStorage.setItem("vinha-evidencia", raiz.dataset.evidencia);
+}"""
 EXEMPLOS = {
     "Sintomas de míldio": "Como posso reconhecer sintomas de míldio nas folhas da videira?",
     "Doenças do lenho": "Por onde pode entrar na videira o fungo associado à eutipiose?",
@@ -47,9 +71,25 @@ def html_modelos(modo):
             disponivel = (RAIZ / modelos["cnn"]).is_file()
             nota = "" if disponivel else " (ficheiro indisponível)"
             partes.append(f"CNN: {html.escape(modelos['cnn'])}{nota}")
-        return '<div class="modelos-modo">' + "<br>".join(partes) + "</div>"
+        return '<div class="modelos-modo">' + "".join(f"<span>{parte}</span>" for parte in partes) + "</div>"
     except ErroProjeto as erro:
         return aviso_html(str(erro), erro=True)
+
+
+def data_curta(iso):
+    momento = datetime.fromisoformat(iso).astimezone()
+    dias = (date.today() - momento.date()).days
+    if dias == 0:
+        return f"Hoje, {momento:%H:%M}"
+    if dias == 1:
+        return "Ontem"
+    ano = "" if momento.year == date.today().year else f" {momento.year}"
+    return f"{momento.day} {MESES[momento.month - 1]}{ano}"
+
+
+def escolhas_historico():
+    """Título na primeira linha e data na segunda; o CSS distingue as duas."""
+    return [(f"{r['titulo']}\n{data_curta(r['guardado'])}", r["id"]) for r in chats.registos()]
 
 
 def texto_md(texto):
@@ -155,10 +195,13 @@ def html_fontes(resposta):
         if antigo:
             contexto.append("Fonte histórica")
         notas = f'<div class="notas-fonte">{html.escape(" · ".join(contexto))}</div>' if contexto else ""
+        # As etiquetas vêm da conversão dos PDF e ficam no índice; só se retiram ao mostrar.
+        excerto = re.sub(r"</?mark>", "", fonte["excerto"])
         cartoes.append(
             f'<article class="fonte"><h3>{html.escape(fonte["titulo"])}</h3>'
+            '<details><summary><span class="ler-mais">Ler mais</span><span class="ler-menos">Ler menos</span></summary>'
             f'<p class="meta-fonte">{rotulo} · {html.escape(fonte["entidade"])}</p>'
-            f'<p class="excerto">“{html.escape(fonte["excerto"])}”</p>{notas}{link}</article>'
+            f'<p class="excerto">“{html.escape(excerto)}”</p>{notas}{link}</details></article>'
         )
     return "".join(cartoes)
 
@@ -171,87 +214,118 @@ def aviso_html(mensagem, erro=False):
 
 
 def criar_tema():
-    """Mantém a paleta clara também quando o navegador prefere o modo escuro."""
+    """As cores vêm das variáveis de estilos.css, que definem a paleta clara e a escura."""
     cores = {
-        "body_background_fill": "#f3f5ed", "body_text_color": "#203527",
-        "body_text_color_subdued": "#526558", "background_fill_primary": "#fffefa",
-        "background_fill_secondary": "#eef3e9", "block_background_fill": "#fffefa",
-        "block_border_color": "#d9e1d4", "border_color_primary": "#d9e1d4",
-        "color_accent_soft": "#e3ecdf", "border_color_accent": "#497858",
-        "border_color_accent_subdued": "#c8d8c2",
+        "body_background_fill": "var(--v-fundo)", "body_text_color": "var(--v-texto)",
+        "body_text_color_subdued": "var(--v-suave)", "background_fill_primary": "var(--v-cartao)",
+        "background_fill_secondary": "var(--v-realce)", "block_background_fill": "var(--v-cartao)",
+        "block_border_color": "var(--v-linha)", "border_color_primary": "var(--v-linha)",
+        "color_accent_soft": "var(--v-realce)", "border_color_accent": "var(--v-marca)",
+        "border_color_accent_subdued": "var(--v-linha)",
         "block_label_background_fill": "transparent", "block_label_border_color": "transparent",
-        "block_label_text_color": "#526558", "block_title_background_fill": "transparent",
-        "block_title_text_color": "#203527", "accordion_text_color": "#203527",
-        "input_background_fill": "#ffffff", "input_background_fill_focus": "#ffffff",
-        "input_background_fill_hover": "#ffffff", "input_border_color": "#d1dccd",
-        "input_border_color_focus": "#497858", "input_border_color_hover": "#a8bba6",
-        "input_placeholder_color": "#68796b", "button_primary_background_fill": "#294f36",
-        "button_primary_background_fill_hover": "#21432d", "button_primary_border_color": "#294f36",
-        "button_primary_border_color_hover": "#21432d", "button_primary_text_color": "#ffffff",
-        "button_primary_text_color_hover": "#ffffff", "button_secondary_background_fill": "#edf2e9",
-        "button_secondary_background_fill_hover": "#e3ecdf", "button_secondary_border_color": "#dce5d7",
-        "button_secondary_border_color_hover": "#a8bba6", "button_secondary_text_color": "#284333",
-        "button_secondary_text_color_hover": "#284333", "checkbox_label_text_color": "#203527",
-        "link_text_color": "#2a5d3b", "link_text_color_hover": "#21432d",
+        "block_label_text_color": "var(--v-suave)", "block_title_background_fill": "transparent",
+        "block_title_text_color": "var(--v-texto)", "accordion_text_color": "var(--v-texto)",
+        "input_background_fill": "var(--v-cartao)", "input_background_fill_focus": "var(--v-cartao)",
+        "input_background_fill_hover": "var(--v-cartao)", "input_border_color": "var(--v-linha-forte)",
+        "input_border_color_focus": "var(--v-marca)", "input_border_color_hover": "var(--v-linha-forte)",
+        "input_placeholder_color": "var(--v-suave)", "button_primary_background_fill": "var(--v-botao)",
+        "button_primary_background_fill_hover": "var(--v-botao-hover)", "button_primary_border_color": "transparent",
+        "button_primary_border_color_hover": "transparent", "button_primary_text_color": "#ffffff",
+        "button_primary_text_color_hover": "#ffffff", "button_secondary_background_fill": "var(--v-cartao)",
+        "button_secondary_background_fill_hover": "var(--v-realce)", "button_secondary_border_color": "var(--v-linha)",
+        "button_secondary_border_color_hover": "var(--v-linha-forte)", "button_secondary_text_color": "var(--v-marca)",
+        "button_secondary_text_color_hover": "var(--v-marca)", "checkbox_label_text_color": "var(--v-texto)",
+        "checkbox_background_color": "var(--v-cartao)", "checkbox_background_color_focus": "var(--v-cartao)",
+        "checkbox_background_color_hover": "var(--v-cartao)", "checkbox_background_color_selected": "var(--v-botao)",
+        "checkbox_border_color": "var(--v-suave)", "checkbox_border_color_focus": "var(--v-marca)",
+        "checkbox_border_color_hover": "var(--v-marca)", "checkbox_border_color_selected": "var(--v-botao)",
+        "link_text_color": "var(--v-marca)", "link_text_color_hover": "var(--v-marca)",
     }
     tema = gr.themes.Soft(primary_hue="green", neutral_hue="stone", font=["Inter", "system-ui", "sans-serif"])
     return tema.set(**cores, **{f"{chave}_dark": valor for chave, valor in cores.items()})
 
 
 def criar_app():
-    with gr.Blocks(title="Assistente da Vinha", analytics_enabled=False, delete_cache=(86400, 86400)) as demo:
+    with gr.Blocks(
+        title="VitisAI · Assistente de Diagnóstico da Vinha", analytics_enabled=False, delete_cache=(86400, 86400),
+    ) as demo:
         estado = gr.State(value=chats.novo_chat)
         exemplos = []
-        gr.HTML(
-            """
-            <header class="vinha-header">
-              <div class="marca"><span class="marca-grafismo" aria-hidden="true"></span>
-                <div><h1>Assistente da Vinha</h1>
-                <p>Análise de folhas de videira e apoio em viticultura.</p></div>
-              </div>
-              <span class="local"><span aria-hidden="true"></span> Execução local</span>
-            </header>
-            """,
-            elem_id="cabecalho",
-        )
+        with gr.Row(elem_id="cabecalho"):
+            gr.HTML(
+                '<header class="marca"><span class="marca-grafismo" aria-hidden="true"></span>'
+                '<h1>VitisAI <span>Assistente de Diagnóstico da Vinha</span></h1></header>',
+                elem_id="marca",
+            )
+            alternar_tema = gr.Button("Alternar modo escuro", elem_id="alternar-tema", min_width=0)
+            gr.HTML('<span class="selo">Protótipo experimental</span>', elem_id="selo")
         with gr.Row(elem_id="grelha"):
-            with gr.Column(scale=7, min_width=330, elem_id="coluna-chat"):
-                with gr.Column(elem_classes="cartao", elem_id="cartao-chat"):
-                    gr.HTML('<h2 class="titulo-painel">Conversa</h2>')
-                    conversa = gr.Chatbot(
-                        show_label=False, height=350, container=False, elem_id="conversa",
-                        buttons=["copy", "copy_all"], feedback_options=[], allow_tags=False,
-                        placeholder=(
-                            '<div class="chat-vazio"><strong>O que gostaria de saber sobre a vinha?</strong>'
-                            '<p>Introduzir uma pergunta ou enviar uma fotografia para iniciar.</p></div>'
-                        ),
+            with gr.Column(scale=0, min_width=0, elem_id="painel-chats"):
+                with gr.Row(elem_id="topo-chats"):
+                    gr.HTML('<h2 class="sobretitulo">Conversas</h2>')
+                    alternar_lateral = gr.Button(
+                        "Mostrar ou recolher conversas", elem_id="alternar-lateral", min_width=0,
                     )
-                    with gr.Row(elem_id="exemplos"):
-                        for rotulo, exemplo in EXEMPLOS.items():
-                            botao = gr.Button(rotulo, size="sm", variant="secondary")
-                            exemplos.append((botao, exemplo))
-                    pergunta = gr.Textbox(
-                        label="Pergunta", placeholder="Introduzir uma pergunta…",
-                        lines=2, max_lines=6, elem_id="pergunta",
-                    )
-                    with gr.Row(elem_id="compositor"):
-                        foto = gr.File(
-                            label="Fotografia da folha (opcional)", file_types=[".jpg", ".jpeg", ".png"],
-                            type="filepath", height=91, elem_id="foto-upload", scale=3,
+                novo = gr.Button("Nova conversa", variant="primary", elem_id="novo-chat")
+                guardadas = gr.Radio(
+                    label="Recentes", choices=escolhas_historico(), value=None, interactive=True,
+                    container=False, elem_id="lista-chats",
+                )
+                gr.HTML('<p class="total-chats"></p>', elem_id="rodape-chats")
+            with gr.Column(scale=1, min_width=0, elem_id="coluna-chat"):
+                with gr.Row(elem_id="topo-conversa"):
+                    with gr.Column(scale=1, min_width=0, elem_id="titulo-conversa"):
+                        gr.HTML('<p class="sobretitulo">Diagnóstico assistido por IA</p>')
+                        nome = gr.Textbox(
+                            label="Nome da conversa", show_label=False, container=False,
+                            placeholder="Nova conversa", lines=1, min_width=0, elem_id="nome-conversa",
                         )
-                        with gr.Column(scale=2, min_width=205, elem_id="modo-enviar"):
-                            modo = gr.Dropdown(
-                                choices=[(label, chave) for chave, label in MODOS.items()],
-                                value="llm_cnn_rag", label="Modo de análise", interactive=True,
-                            )
-                            modelos_ui = gr.HTML(html_modelos("llm_cnn_rag"), elem_id="modelos-modo")
-                            enviar = gr.Button("Enviar", variant="primary", elem_id="enviar")
+                    # Ocultos: a gravação é automática e Enter no título muda o nome.
+                    renomear = gr.Button("Renomear", visible=False)
+                    guardar = gr.Button("Guardar", visible=False)
+                conversa = gr.Chatbot(
+                    show_label=False, height=350, container=False, elem_id="conversa",
+                    buttons=["copy", "copy_all"], feedback_options=[], allow_tags=False,
+                    avatar_images=(None, PAGINA / "folha.svg"),
+                    placeholder=(
+                        '<div class="chat-vazio"><span class="marca-grafismo" aria-hidden="true"></span>'
+                        '<strong>O que gostaria de saber sobre a vinha?</strong>'
+                        '<p>Introduzir uma pergunta ou enviar uma fotografia para iniciar.</p></div>'
+                    ),
+                )
+                with gr.Row(elem_id="exemplos"):
+                    for rotulo, exemplo in EXEMPLOS.items():
+                        botao = gr.Button(rotulo, size="sm", variant="secondary")
+                        exemplos.append((botao, exemplo))
+                estado_ui = gr.HTML(aviso_html(""), elem_id="aviso")
+                with gr.Column(elem_id="compositor"):
+                    foto = gr.File(
+                        label="Fotografia da folha (opcional)", file_types=[".jpg", ".jpeg", ".png"],
+                        type="filepath", height=76, elem_id="foto-upload",
+                    )
                     repetir_foto = gr.Checkbox(
                         label="Voltar a usar a última fotografia", visible=False, value=False,
-                        elem_id="repetir-foto",
+                        container=False, elem_id="repetir-foto",
                     )
-                    estado_ui = gr.HTML(aviso_html(""), elem_id="aviso")
-            with gr.Column(scale=4, min_width=285, elem_id="coluna-lateral"):
+                    with gr.Row(elem_id="linha-envio"):
+                        pergunta = gr.Textbox(
+                            label="Pergunta", show_label=False, container=False,
+                            placeholder="Introduzir uma pergunta…",
+                            lines=2, max_lines=6, min_width=0, scale=1, elem_id="pergunta",
+                        )
+                        modo = gr.Dropdown(
+                            choices=[(label, chave) for chave, label in MODOS.items()],
+                            value="llm_cnn_rag", label="Modo de análise", show_label=False, container=False,
+                            interactive=True, scale=0, min_width=190, elem_id="modo",
+                        )
+                        enviar = gr.Button("Enviar", variant="primary", scale=0, min_width=130, elem_id="enviar")
+                    modelos_ui = gr.HTML(html_modelos("llm_cnn_rag"), elem_id="modelos-modo")
+            with gr.Column(scale=0, min_width=0, elem_id="coluna-lateral"):
+                with gr.Row(elem_id="topo-evidencia"):
+                    gr.HTML('<p class="sobretitulo">Evidência</p><h2 class="titulo-painel">Detalhes da análise</h2>')
+                    alternar_evidencia = gr.Button(
+                        "Mostrar ou recolher evidência", elem_id="alternar-evidencia", min_width=0,
+                    )
                 with gr.Accordion("Identificação visual", open=True, elem_classes="cartao", elem_id="painel-visual"):
                     visual = gr.HTML(SEM_VISUAL)
                     miniatura = gr.Image(
@@ -264,27 +338,10 @@ def criar_app():
                     )
                 with gr.Accordion("Fontes citadas", open=True, elem_classes="cartao", elem_id="painel-fontes"):
                     fontes = gr.HTML(SEM_FONTES)
-                with gr.Column(elem_classes="cartao", elem_id="painel-chats"):
-                    gr.HTML('<h2 class="titulo-painel">Histórico</h2>')
-                    guardadas = gr.Dropdown(
-                        label="Conversas guardadas", choices=chats.listar(),
-                        value=None, interactive=True,
-                    )
-                    with gr.Row(elem_id="editar-nome"):
-                        nome = gr.Textbox(
-                            label="Nome da conversa", show_label=False, container=False,
-                            placeholder="Nome da conversa", lines=1, min_width=0, scale=3,
-                            elem_id="nome-conversa",
-                        )
-                        renomear = gr.Button("Renomear", size="sm", scale=1, min_width=85)
-                    with gr.Row(elem_id="abrir-guardar"):
-                        abrir_guardada = gr.Button("Abrir", size="sm")
-                        guardar = gr.Button("Guardar", size="sm")
-                    novo = gr.Button("Nova conversa", size="sm", elem_id="novo-chat")
         gr.HTML(
-            f'<footer class="vinha-rodape"><strong>Apoio técnico experimental.</strong> '
-            f'Verificar produtos e doses na <a href="{DGAV}" target="_blank" rel="noopener noreferrer">'
-            'DGAV</a> ou com um técnico.</footer>',
+            f'<footer class="vinha-rodape"><span class="icone-aviso" aria-hidden="true"></span>'
+            f'<p><strong>Apoio técnico experimental;</strong> confirmar produtos e doses na documentação oficial '
+            f'(<a href="{DGAV}" target="_blank" rel="noopener noreferrer">DGAV</a>) ou com um técnico.</p></footer>',
             elem_id="rodape",
         )
 
@@ -295,7 +352,7 @@ def criar_app():
             resultado = turno_visual["resposta"]["visual"] if turno_visual else None
             mini = turno_visual.get("foto") if turno_visual else None
             atencao = resultado.get("mapa_atencao") if resultado else None
-            escolhas = chats.listar()
+            escolhas = escolhas_historico()
             selecionada = chat["id"] if any(identificador == chat["id"] for _, identificador in escolhas) else None
             return {
                 estado: chat, conversa: chat_gradio(chat),
@@ -360,7 +417,7 @@ def criar_app():
                 return {
                     estado: chat, nome: chat["titulo"],
                     estado_ui: aviso_html("Conversa guardada."),
-                    guardadas: gr.update(choices=chats.listar(), value=chat["id"]),
+                    guardadas: gr.update(choices=escolhas_historico(), value=chat["id"]),
                 }
             except (ErroProjeto, OSError) as erro:
                 return {estado_ui: aviso_html(f"Não foi possível guardar. {erro}", erro=True)}
@@ -385,7 +442,7 @@ def criar_app():
                 if alvo["id"] == chat["id"]:
                     resultado[estado] = alvo
                 resultado[guardadas] = gr.update(
-                    choices=chats.listar(), value=alvo["id"] if alvo["turnos"] else None,
+                    choices=escolhas_historico(), value=alvo["id"] if alvo["turnos"] else None,
                 )
                 return resultado
             except (ErroProjeto, OSError) as erro:
@@ -411,10 +468,16 @@ def criar_app():
             **{**opcoes_evento, "api_visibility": "public"},
         )
         guardar.click(guardar_chat, [estado, modo], saidas_gravacao, **opcoes_evento)
-        guardadas.input(selecionar_nome, guardadas, [nome, estado_ui], **opcoes_evento)
+        # Escolher uma conversa na lista seleciona-a e abre-a.
+        guardadas.input(selecionar_nome, guardadas, [nome, estado_ui], **opcoes_evento).then(
+            abrir_da_lateral, guardadas, [*saidas, modo, modelos_ui], **opcoes_evento,
+        )
         gr.on([renomear.click, nome.submit], aplicar_nome, [estado, guardadas, nome], saidas_gravacao, **opcoes_evento)
-        abrir_guardada.click(abrir_da_lateral, guardadas, [*saidas, modo, modelos_ui], **opcoes_evento)
-        demo.load(lambda: gr.update(choices=chats.listar()), outputs=guardadas, **opcoes_evento)
+        demo.load(lambda: gr.update(choices=escolhas_historico()), outputs=guardadas, **opcoes_evento)
+        demo.load(None, js=JS_INICIO)
+        alternar_tema.click(None, js=JS_TEMA)
+        alternar_lateral.click(None, js=JS_LATERAL)
+        alternar_evidencia.click(None, js=JS_EVIDENCIA)
         modo.change(html_modelos, modo, modelos_ui, queue=False, api_visibility="private")
         novo.click(
             lambda: {
@@ -434,8 +497,9 @@ def main():
     args = parser.parse_args()
     tema = criar_tema()
     criar_app().queue(default_concurrency_limit=1).launch(
-        server_name="127.0.0.1", server_port=args.porta, share=False,
-        theme=tema, css_paths=PAGINA / "estilos.css", footer_links=["runs"], run_history=True,
+        # No contentor Docker, GRADIO_SERVER_NAME=0.0.0.0 expõe a porta ao anfitrião.
+        server_name=os.environ.get("GRADIO_SERVER_NAME", "127.0.0.1"), server_port=args.porta, share=False,
+        theme=tema, css_paths=[PAGINA / "inter.css", PAGINA / "estilos.css"], footer_links=["runs"], run_history=True,
         max_file_size=LIMITE_BYTES, enable_monitoring=False,
         # A pasta data inclui o modelo atual. O caminho antigo protege instalações anteriores.
         blocked_paths=[str(RAIZ / pasta) for pasta in ("data", "runs", "configs", "modelo_keras_cnn", "estudo")],

@@ -17,11 +17,11 @@ Identificar hipóteses numa folha de videira e responder a perguntas de viticult
 
 - **Imagens.** FieldVitis v2, CC BY 4.0, com 158 saudáveis, 200 esca, 158 mancha-das-folhas e 39 podridão-negra, acrescido de 160 imagens `Outro`, com fontes em `estudo/treino_cnn/data/outro_fontes.csv`. A seed 1 tem 454 imagens de treino, 98 de validação, 99 de teste e 64 de holdout, com seed de reserva 2026. As 555 imagens originais mantêm as suas divisões: 352/76/77 e 50 reservadas. O manifesto ativo `estudo/dados/splits.json` adapta as divisões recebidas sem novo sorteio; o ficheiro original das seeds 0/1/2 é `data/originais/cnn/splits.json`. A unidade disponível é a imagem. A preparação verifica duplicados exatos e sobreposições; estas verificações não demonstram separação por videira/local nem ausência de quase duplicados. [FieldVitis v2](https://doi.org/10.5281/zenodo.17307846)
 - **Documentos.** `data/corpus.csv` conserva o título, a entidade, a data, o URL, a licença e o SHA-256. Indexam-se os 14 documentos marcados com `sim`. D07 fica excluído da indexação. D10–D12 e D14 ficam reservados para avaliar a recusa. D14 fornece as referências das seis perguntas de recusa de sintomas e tratamento.
-- **Perguntas.** 20 de validação e 20 de teste, com 15 respondíveis e cinco de recusa em cada conjunto. As referências, páginas e ações esperadas exigem revisão humana, incluindo a confirmação de que não existe evidência equivalente no índice para as perguntas de recusa.
+- **Perguntas.** 20 de validação e 20 de teste, com 15 respondíveis e cinco de recusa em cada conjunto. As referências, páginas e ações esperadas foram conferidas com os PDF, incluindo a procura de evidência equivalente no índice para as perguntas de recusa.
 
 ## 4. Métricas e anotação
 
-Na avaliação textual, a métrica principal é a fidelidade. Na classificação de imagens, é o Macro-F1, que dá o mesmo peso às quatro classes de folhas.
+Na avaliação textual, a métrica principal é a fidelidade, porque o maior risco do assistente é apresentar medidas, produtos ou prazos que as fontes citadas não sustentam. Na classificação de imagens, é o Macro-F1, que dá o mesmo peso às quatro classes de folhas.
 
 | Medida | Cálculo |
 |---|---|
@@ -30,7 +30,7 @@ Na avaliação textual, a métrica principal é a fidelidade. Na classificação
 | Rejeição de imagens | Proporção de imagens `Outro` com estado `rejeitada` e, em separado, de folhas rejeitadas (falsa rejeição). `incerta` não conta como rejeição. |
 | Correção da resposta | Proporção de respostas anotadas marcadas como corretas e completas face à referência. A cobertura inclui todas as respostas geradas, uma vez por resposta. Recusas e erros são contabilizados em separado. |
 | Recall de página@5 | Presença do documento e da página física de referência entre as cinco passagens antes do limiar. Inclui pesquisas com resultado registado, mesmo vazio ou seguido de erro de formato. A cobertura refere-se a todas as tentativas RAG com resposta esperada. |
-| Recall de passagem-fonte@5 | Presença de uma passagem com evidência validada por humanos entre as cinco recuperadas antes do limiar, admitindo alternativas equivalentes validadas. Exige pesquisa registada e referência validada. A cobertura refere-se a todas as tentativas RAG com resposta esperada. |
+| Recall de passagem-fonte@5 | Presença de uma passagem com evidência validada entre as cinco recuperadas antes do limiar, admitindo alternativas equivalentes validadas. Exige pesquisa registada e referência validada. A cobertura refere-se a todas as tentativas RAG com resposta esperada. |
 | Recusa | Taxa nas perguntas sem suporte e, em separado, nas respondíveis. |
 | Consistência | Compara pares de repetições da mesma pergunta, modo e temperatura, excluindo `erro_formato`. A ação compara os estados. A classe compara a identificação anotada no texto em ambas (`classe_resposta`, excluindo `sem_classe` e `indeterminada`). As fontes comparam os conjuntos de documento e página apenas quando ambas as respostas RAG têm fontes. A cobertura de anotação de classe inclui todas as respostas geradas, mesmo quando uma pergunta continua inteiramente por anotar. Publica-se também a proporção de pares RAG elegíveis para a comparação de fontes. |
 | Doença na resposta | Nos pedidos de identificação por fotografia, compara a classe anotada no texto gerado com a classe verdadeira, uma vez por resposta, nas quatro classes de folhas. A marcação do pedido é comum a todos os modos para o mesmo par fotografia/pergunta. Recusas, rejeições e ausência explícita de identificação contam como erros. Anotações pendentes e imagens sem referência ficam fora do denominador. Resume-se por modo e split, com cobertura. |
@@ -64,6 +64,8 @@ flowchart TD
 
 As cinco condições aceitam perguntas textuais e fotografias. A análise visual é aplicada a cada fotografia enviada ou reutilizada. Sem fotografia, um turno dentro de um caso visual reutiliza a hipótese do último turno desse caso no mesmo modo; uma nova fotografia inicia outro caso. A hipótese automática é apresentada em separado. A condição `llm_rag_sem_limiar` é experimental e não aparece na interface. Pode recusar quando não recupera passagens ou a geração falha.
 
+A baseline de texto é `llm_cnn` (LLM sem RAG) e a de imagem é a CNN afinada, comparada com o VLM zero-shot.
+
 A comparação textual principal utiliza as três condições LLM com as mesmas perguntas, sem fotografia e com histórico vazio por item. Os dois modos VLM também podem ser avaliados nas mesmas perguntas. `avaliar imagem` compara classificação CNN/VLM no mesmo split. `avaliar respostas-imagem` compara, por predefinição, as respostas dos quatro modos à mesma pergunta e fotografia, com o mesmo hash e sem histórico; `--condicoes` permite selecionar um subconjunto.
 
 Todos os modos partilham um único prompt de sistema em português de Portugal, e o esquema e limite de resposta da secção 7. O sistema permite conhecimento próprio quando não existem passagens e exige evidência documental quando são fornecidas.
@@ -83,6 +85,8 @@ A recusa reforçada é apenas o corte do reranker. Há também recusa quando a g
 ## 6. Repetições e seeds
 
 Texto com três repetições a temperatura 0 e três a 0,7 por condição e por pergunta. Seeds de geração 42, 43 e 44. A observação visual corre a temperatura 0. Visão usa apenas a divisão correspondente ao treino da CNN seed 1. A seed de geração VLM é 42, distinta da seed de treino e da seed de amostragem do holdout (2026).
+
+A ResNet50 foi treinada com três seeds (0, 1 e 2), com 5 épocas de base congelada e até 25 de fine-tuning, com paragem antecipada pela Macro-F1 de validação. O fine-tuning durou 12 a 18 épocas e o treino 2,2 a 3,0 minutos por seed. A média e o desvio-padrão das três seeds são de validação; o teste e o holdout usam só a seed 1, a única com pesos disponíveis.
 
 ## 7. Configuração e seleção de modelo
 
@@ -109,6 +113,15 @@ O bootstrap usa 1 000 amostras com IC de 95%, por pergunta ou imagem, mantendo j
 
 O ensaio complementar de conversas compara LLM + CNN + RAG e VLM + RAG nos mesmos pares de perguntas por fotografia. Cada repetição começa sem histórico e usa a primeira resposta no seguimento. O resumo estima a acurácia da doença no primeiro turno, a correção no segundo e a estabilidade entre repetições. A diferença entre modos usa bootstrap emparelhado por fotografia. O piloto serve de ensaio funcional e a comparação final usa casos reservados definidos antes da execução. No piloto, P01 e P03 são fotografias da validação; P02, P04 e P05 pertencem ao treino da CNN (seed 1), pelo que a identificação da CNN nesses casos não é interpretável.
 
+Sem RAG não há citações, pelo que a fidelidade é zero por definição (H1). A correção da resposta é comparada entre as condições como complemento.
+
+Análise por subgrupo, descritiva por causa do número reduzido de casos:
+
+- **Imagem:** por classe.
+- **Texto:** por doença, por tipo de pergunta e por antiguidade do documento de referência, nas perguntas respondíveis (de 2025 em diante ou anterior).
+
+Analisam-se também os dez piores casos: nas imagens, os erros com maior confiança e os casos de podridão-negra; no texto, as afirmações sem suporte e as falhas de recuperação.
+
 As métricas só abrangem os itens executados ou anotados indicados nas tabelas. O catálogo de alucinações regista afirmação, fonte real, tipo de erro, correção e efeito observado.
 
 ## 9. Conjunto de teste e registo
@@ -126,6 +139,7 @@ Cada item guarda estado, parâmetros, latência e, quando aplicável, passagens 
 - **Falhas do VLM dependentes da ordem.** A mesma imagem pode falhar dentro de uma sequência e não isoladamente, porque o Ollama reaproveita a cache do prompt anterior; com temperatura 0, isso decide se o modelo entra no ciclo. O número de `erro_formato` no holdout pode variar se a execução for repetida.
 - **Sensibilidade do VLM ao prompt.** Em ensaios com 18 imagens de validação, mudar a ordem das classes ou usar nomes em português mudou a classe escolhida por omissão (esca, saudável ou mancha-das-folhas), com 3 a 8 acertos em 18. O prompt não foi alterado.
 - **Qwen3 1.7B em conversa.** Em seguimentos, o modelo pode devolver uma lista vazia apesar de haver evidência recuperada, e o âmbito pode classificar mal a mensagem. Um modelo maior (qwen3:4b) reduziu as gerações vazias, mas manteve-se o 1.7B.
+- **Mesma fonte no treino e no teste.** As folhas do treino, do teste e do holdout vêm todas do FieldVitis, que não foi recolhido especificamente em vinhas portuguesas. Os resultados não medem o desempenho com fotografias de outra origem.
 - **Amostras pequenas.** O teste tem cinco perguntas de recusa, pelo que o limiar de 80% da H2 corresponde a quatro em cinco; o holdout tem quatro casos de podridão-negra. Os intervalos de confiança da recusa e do recall dessa classe serão largos e podem não permitir conclusões.
 
 ## 10. Critério de sucesso

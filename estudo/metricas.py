@@ -1,4 +1,4 @@
-"""Preparar anotação humana e produzir os CSV de resultados a partir dos JSON."""
+"""Preparar a anotação das respostas e produzir os CSV de resultados a partir dos JSON."""
 import argparse
 import csv
 import hashlib
@@ -479,9 +479,9 @@ def pontuacoes_texto(grupos, anotacoes, k, fontes=None):
             fidelidade[identificador] = par
         corretas = decisoes_correcao(por_resposta)
         if corretas:
-            por_metrica["correcao_humana"].append((corretas.count("S"), len(corretas)))
+            por_metrica["correcao_resposta"].append((corretas.count("S"), len(corretas)))
         por_metrica["cobertura_fidelidade"].append((len(suportes), total_afirmacoes(respostas, rotulos, "texto")))
-        por_metrica["cobertura_correcao_humana"].append((len(corretas), len(chaves_respondidas)))
+        por_metrica["cobertura_correcao_resposta"].append((len(corretas), len(chaves_respondidas)))
     return por_metrica, fidelidade
 
 
@@ -505,7 +505,7 @@ def tabela_texto(manifesto, itens, bootstrap, pasta_anotacoes):
         perguntas = agrupar(condicao, lambda i: i["referencia"]["id"])
         metricas, fidelidade = pontuacoes_texto(perguntas, anotacoes, condicao[0]["top_k"])
         fidelidades[(modo, temp)] = fidelidade
-        for metrica, unidade in (("fidelidade", "afirmacao"), ("correcao_humana", "resposta")):
+        for metrica, unidade in (("fidelidade", "afirmacao"), ("correcao_resposta", "resposta")):
             amostra = metricas.pop(f"cobertura_{metrica}")
             tabela.extend(linhas_cobertura_anotacao(base, metrica, amostra, unidade))
         for metrica, amostra in metricas.items():
@@ -845,11 +845,11 @@ def tabela_respostas_imagem(manifesto, itens, pasta_anotacoes, dados_imagem=None
         por_resposta = agrupar(respondidas, lambda r: r["chave_resposta"])
         corretas = decisoes_correcao(por_resposta)
         if corretas:
-            tabela.append(linha_tabela(base, "correcao_humana", corretas.count("S") / len(corretas),
+            tabela.append(linha_tabela(base, "correcao_resposta", corretas.count("S") / len(corretas),
                                        len(corretas), "resposta"))
         total = total_afirmacoes(respostas, respondidas, "resposta_imagem")
         tabela.extend(linhas_cobertura_anotacao(base, "fidelidade", [(len(suportes), total)], "afirmacao"))
-        tabela.extend(linhas_cobertura_anotacao(base, "correcao_humana",
+        tabela.extend(linhas_cobertura_anotacao(base, "correcao_resposta",
                                                [(len(corretas), len(chaves_respondidas))], "resposta"))
         concordancia = linha_kappa(base, [
             [r for r in dados if r["chave_resposta"] in chaves_respondidas] for dados in pares_de_anotadores
@@ -1058,7 +1058,7 @@ def main():
     sub = parser.add_subparsers(dest="acao", required=True)
     anotar = sub.add_parser("anotar", help="Criar as folhas dos dois anotadores e do consenso.")
     anotar.add_argument("--execucao", required=True)
-    fontes = sub.add_parser("preparar-fontes", help="Exportar candidatos do índice para revisão humana da passagem-fonte.")
+    fontes = sub.add_parser("preparar-fontes", help="Exportar candidatos do índice para revisão da passagem-fonte.")
     fontes.add_argument("--split", choices=["validacao", "teste", "todos"], default="todos")
     fontes.add_argument("--destino", type=Path, default=FONTES)
     tabelas = sub.add_parser("resumir", help="Gerar os resultados e as tabelas 1 e 2.")

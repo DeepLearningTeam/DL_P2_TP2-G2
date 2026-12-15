@@ -1,4 +1,4 @@
-"""Ensaios curtos com modelos reais. Não substituem a avaliação humana das respostas."""
+"""Ensaios curtos com modelos reais. Não substituem a avaliação das respostas por anotação."""
 import argparse
 import os
 import sys

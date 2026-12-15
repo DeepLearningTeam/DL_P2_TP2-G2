@@ -106,7 +106,7 @@ class MetricasAvaliacao(unittest.TestCase):
 
     def test_mesma_acao_nao_implica_mesma_classe_nem_acordo_de_fontes_na_baseline(self):
         itens = [item("r1"), item("r2")]
-        # A classe visual é igual, mas as respostas humanas identificam doenças diferentes.
+        # A classe visual é igual, mas as respostas anotadas identificam doenças diferentes.
         for i in itens:
             i["visual"] = {"classe": "esca"}
         anotacoes = {"Q1": [
@@ -207,7 +207,7 @@ class MetricasAvaliacao(unittest.TestCase):
             for chave, decisao in (("r1", "S"), ("r1", "S"), ("r1", "S"), ("r2", "N"))
         ]
         valores, _ = metricas.pontuacoes_texto({"Q1": itens}, {"Q1": linhas}, 5)
-        self.assertEqual(valores["correcao_humana"], [(1, 2)])
+        self.assertEqual(valores["correcao_resposta"], [(1, 2)])
 
     def test_correcao_textual_exclui_linhas_sem_resposta_correspondente_ou_pendentes(self):
         grupos = {
@@ -221,7 +221,7 @@ class MetricasAvaliacao(unittest.TestCase):
                                    ("fora_da_execucao", "S"), ("outra_pergunta", "N"))
         ]
         valores, _ = metricas.pontuacoes_texto(grupos, {"Q1": linhas}, 5)
-        self.assertNotIn("correcao_humana", valores)
+        self.assertNotIn("correcao_resposta", valores)
 
     def test_correcao_textual_rejeita_decisoes_contraditorias_da_mesma_resposta(self):
         linhas = [
@@ -262,13 +262,13 @@ class MetricasAvaliacao(unittest.TestCase):
             tabela = metricas.tabela_texto(manifesto, itens, 10, pasta)
         valores = {r["metrica"]: r for r in tabela}
         self.assertAlmostEqual(valores["fidelidade"]["valor"], 2 / 3)
-        self.assertEqual(valores["correcao_humana"]["valor"], 0.5)
+        self.assertEqual(valores["correcao_resposta"]["valor"], 0.5)
         self.assertEqual(valores["cobertura_fidelidade"]["valor"], 3 / 4)
         self.assertEqual(valores["cobertura_fidelidade"]["n_unidades"], 4)
         self.assertEqual(valores["n_anotadas_fidelidade"]["valor"], 3)
-        self.assertEqual(valores["cobertura_correcao_humana"]["valor"], 2 / 3)
-        self.assertEqual(valores["cobertura_correcao_humana"]["n_unidades"], 3)
-        self.assertEqual(valores["n_anotadas_correcao_humana"]["valor"], 2)
+        self.assertEqual(valores["cobertura_correcao_resposta"]["valor"], 2 / 3)
+        self.assertEqual(valores["cobertura_correcao_resposta"]["n_unidades"], 3)
+        self.assertEqual(valores["n_anotadas_correcao_resposta"]["valor"], 2)
         self.assertAlmostEqual(valores["kappa_cohen"]["valor"], 0.4)
         self.assertEqual(valores["kappa_cohen"]["n_unidades"], 3)
 
@@ -524,7 +524,7 @@ class DoencaNaResposta(unittest.TestCase):
             tabela = metricas.tabela_respostas_imagem(manifesto, itens, pasta)
         valores = {r["metrica"]: (r["valor"], r["n_unidades"]) for r in tabela}
         self.assertEqual(valores["acuracia_doenca_resposta"], (1, 3))
-        for nome in ("fidelidade", "correcao_humana"):
+        for nome in ("fidelidade", "correcao_resposta"):
             self.assertEqual(valores[nome], (1, 2))
             self.assertEqual(valores[f"cobertura_{nome}"], (2 / 3, 3))
             self.assertEqual(valores[f"n_anotadas_{nome}"], (2, 3))
@@ -650,7 +650,7 @@ class DoencaNaResposta(unittest.TestCase):
         self.assertEqual(valores["cobertura_acuracia_doenca_resposta"], 1 / 3)
         self.assertEqual(valores["doenca_resposta_n_sem_referencia"], 2)
         self.assertEqual(valores["fidelidade"], 1)
-        self.assertEqual(valores["correcao_humana"], 0)
+        self.assertEqual(valores["correcao_resposta"], 0)
         self.assertEqual(valores["latencia_media_s"], 1)
         self.assertEqual(valores["proporcao_recusas"], 0)
 
@@ -1063,7 +1063,7 @@ class PercursosAvaliacao(unittest.TestCase):
             metricas.csv_gravar(raiz / "anotacoes/foto/consenso.csv", metricas.COLUNAS_ANOTACAO, linhas)
             tabela = metricas.tabela_respostas_imagem(manifesto, itens, raiz / "anotacoes")
             self.assertEqual([r["valor"] for r in tabela if r["metrica"] == "fidelidade"], [0])
-            self.assertEqual([r["valor"] for r in tabela if r["metrica"] == "correcao_humana"], [1])
+            self.assertEqual([r["valor"] for r in tabela if r["metrica"] == "correcao_resposta"], [1])
 
     def test_vlm_sem_rag_nao_exige_checkpoint_ou_qdrant(self):
         with tempfile.TemporaryDirectory() as tmp:
