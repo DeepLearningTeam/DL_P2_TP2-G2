@@ -1,0 +1,33 @@
+.venv/
+.env
+.env.*
+!.env.example
+/ficheiros_setup/*
+!/ficheiros_setup/.gitkeep
+# Índices Qdrant locais (pronto, reconstruídos ou exportados).
+data/qdrant_*/
+__pycache__/
+*.py[cod]
+.DS_Store
+gradio/
+*.zip
+# Documentos locais de referência. Os PDF não são distribuídos pelo repositório.
+/.FICHEIROS_QUE_NO_FIM_TEM_SER_REMOVIDOS/
+/Guia Tema F1.pdf
+/P2-D1-G2.pdf
+data/docs/*
+!data/docs/.gitkeep
+data/chats/
+data/verificacoes/
+runs/
+/data/modelo_keras_cnn/*
+!/data/modelo_keras_cnn/README.md
+/modelo_keras_cnn/
+# Imagens extraídas para executar os notebooks de treino.
+/estudo/treino_cnn/data/fieldvitis/
+estudo/dados/imagens/*
+!estudo/dados/imagens/.gitkeep
+estudo/paper/fidelidade/*
+!estudo/paper/fidelidade/README.md
+estudo/execucoes/*
+!estudo/execucoes/.gitkeep
