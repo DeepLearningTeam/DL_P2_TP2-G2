@@ -1,0 +1,18 @@
+{
+  "bootstrap": 1000,
+  "execucoes": [
+    {
+      "nome": "texto-final",
+      "tipo": "texto",
+      "manifesto_sha256": "448ebd1bb9300792327647d9cbcf6c98c114cc441148b9bd5e1fb92e3300c71e",
+      "itens_sha256": "823060c153558a424fb7a4182e2af225b0cd7feb20cefe6df0ac83d5c7158da0"
+    }
+  ],
+  "ficheiros_sha256": {
+    "estudo/metricas.py": "c3f5a6ebfccefb5d8ce155e33b7f4e3f1c140aa0b432aed9a9b595254cc24de7",
+    "estudo/paper/anotacao_ia/texto-final/anotador_1.csv": null,
+    "estudo/paper/anotacao_ia/texto-final/anotador_2.csv": null,
+    "estudo/paper/anotacao_ia/texto-final/consenso.csv": "657bf8b12b8ceaded7010822a1bacab259e6e95c5306f9c5cddc301769f6ce97",
+    "estudo/dados/perguntas/passagens_fonte.csv": "579c921490191b9107d5a615a627532e4a5dc6b307bc567f5efde33904679a72"
+  }
+}

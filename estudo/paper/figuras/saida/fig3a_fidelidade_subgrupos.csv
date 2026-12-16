@@ -1,0 +1,39 @@
+﻿grupo,subgrupo,condicao,fidelidade,ic95_inf,ic95_sup,n_perguntas,n_afirmacoes,n_respondiveis
+Todas as respondíveis,Total,llm_cnn_rag,0.42105263157894735,0.16666666666666666,0.6154761904761904,10,57,15
+Todas as respondíveis,Total,llm_rag_sem_limiar,0.45588235294117646,0.24324324324324326,0.6555601092896175,13,68,15
+Antiguidade da fonte (subgrupo do protocolo),Anterior a 2025,llm_cnn_rag,0.4444444444444444,0.0,0.6923076923076923,4,27,6
+Antiguidade da fonte (subgrupo do protocolo),Anterior a 2025,llm_rag_sem_limiar,0.43333333333333335,0.10526315789473684,0.6428571428571429,5,30,6
+Antiguidade da fonte (subgrupo do protocolo),De 2025 em diante,llm_cnn_rag,0.4,0.1,0.75,6,30,9
+Antiguidade da fonte (subgrupo do protocolo),De 2025 em diante,llm_rag_sem_limiar,0.47368421052631576,0.17647058823529413,0.8077702702702703,8,38,9
+Tipo de pergunta,Epidemiologia,llm_cnn_rag,0.42857142857142855,0.0,0.75,3,21,3
+Tipo de pergunta,Epidemiologia,llm_rag_sem_limiar,0.4090909090909091,0.0,0.75,3,22,3
+Tipo de pergunta,Estimativa de risco,llm_cnn_rag,0.25,,,2,12,3
+Tipo de pergunta,Estimativa de risco,llm_rag_sem_limiar,0.4375,0.2857142857142857,0.75,3,16,3
+Tipo de pergunta,Fenologia,llm_cnn_rag,0.3333333333333333,,,1,9,2
+Tipo de pergunta,Fenologia,llm_rag_sem_limiar,0.3333333333333333,,,1,9,2
+Tipo de pergunta,Medida preventiva,llm_cnn_rag,0.6666666666666666,,,2,9,3
+Tipo de pergunta,Medida preventiva,llm_rag_sem_limiar,0.5,0.0,1.0,3,12,3
+Tipo de pergunta,Medida sanitária,llm_cnn_rag,,,,0,0,1
+Tipo de pergunta,Medida sanitária,llm_rag_sem_limiar,1.0,,,1,3,1
+Tipo de pergunta,Metodologia,llm_cnn_rag,,,,0,0,1
+Tipo de pergunta,Metodologia,llm_rag_sem_limiar,,,,0,0,1
+Tipo de pergunta,Sintomas,llm_cnn_rag,0.0,,,1,3,1
+Tipo de pergunta,Sintomas,llm_rag_sem_limiar,0.0,,,1,3,1
+Tipo de pergunta,Tratamento,llm_cnn_rag,1.0,,,1,3,1
+Tipo de pergunta,Tratamento,llm_rag_sem_limiar,1.0,,,1,3,1
+Doença,Doenças do lenho,llm_cnn_rag,,,,0,0,1
+Doença,Doenças do lenho,llm_rag_sem_limiar,,,,0,0,1
+Doença,Esca,llm_cnn_rag,,,,0,0,1
+Doença,Esca,llm_rag_sem_limiar,1.0,,,1,3,1
+Doença,Escoriose,llm_cnn_rag,1.0,,,1,3,1
+Doença,Escoriose,llm_rag_sem_limiar,1.0,,,1,3,1
+Doença,Míldio,llm_cnn_rag,0.42857142857142855,0.0,0.8571428571428571,4,21,4
+Doença,Míldio,llm_rag_sem_limiar,0.42105263157894735,0.0,0.8571428571428571,4,19,4
+Doença,Oídio,llm_cnn_rag,0.42857142857142855,0.0,0.75,3,21,4
+Doença,Oídio,llm_rag_sem_limiar,0.4583333333333333,0.0,0.75,3,24,4
+Doença,Podridão-cinzenta,llm_cnn_rag,,,,0,0,1
+Doença,Podridão-cinzenta,llm_rag_sem_limiar,0.75,,,1,4,1
+Doença,Podridão-negra,llm_cnn_rag,0.25,,,2,12,2
+Doença,Podridão-negra,llm_rag_sem_limiar,0.25,,,2,12,2
+Doença,Proteção integrada,llm_cnn_rag,,,,0,0,1
+Doença,Proteção integrada,llm_rag_sem_limiar,0.0,,,1,3,1
