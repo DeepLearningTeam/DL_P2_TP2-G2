@@ -691,17 +691,22 @@ def confusao_imagem(manifesto, itens):
     return linhas
 
 
-def resultados_item(manifesto, item):
+def base_resultado(manifesto, item):
     texto = item["tipo"] == "texto"
-    ref = item["referencia"] if texto else {}
-    base = {
+    return {
         "execucao": manifesto["execucao"], "split": item["split"], "via": item["modo"],
         "modelo": item["modelo"], "config": f"{item['modo']}.yaml",
         "seed": item["seed"], "repeticao": item.get("repeticao"),
-        "id_pergunta_ou_imagem": ref["id"] if texto else item["imagem"],
+        "id_pergunta_ou_imagem": item["referencia"]["id"] if texto else item["imagem"],
         "temperatura": item.get("temperatura"), "data": item["data"],
         "commit": manifesto["parametros"]["commit"],
     }
+
+
+def resultados_item(manifesto, item):
+    texto = item["tipo"] == "texto"
+    ref = item["referencia"] if texto else {}
+    base = base_resultado(manifesto, item)
     valores = {"estado": item["estado"], "latencia_s": item["latencia_s"], "motivo": item.get("motivo", "")}
     if texto:
         valores["recusou"] = int(item["estado"] == "recusa")
@@ -717,6 +722,29 @@ def resultados_item(manifesto, item):
         if item.get("latencia_classificacao_s") is not None:
             valores["latencia_classificacao_s"] = item["latencia_classificacao_s"]
     return [{**base, "metrica": chave, "valor": valor} for chave, valor in valores.items()]
+
+
+def resultados_anotacao(manifesto, itens, pasta_anotacoes):
+    """Contagens do consenso por resposta; permitem refazer a fidelidade e a correção da tabela 2."""
+    nome = manifesto["execucao"]
+    consenso = filtrar_anotacoes(csv_ler(pasta_anotacoes / nome / "consenso.csv"), itens, "texto", nome)
+    por_resposta = agrupar(consenso, lambda r: r["chave_resposta"])
+    linhas = []
+    for item in itens:
+        rotulos = por_resposta.get(item["chave"], [])
+        if item["estado"] != "resposta" or not rotulos:
+            continue
+        valores = {}
+        suportes = [r["suportada"] for r in rotulos if r["suportada"] in VALIDAS]
+        if suportes:
+            valores["afirmacoes_suportadas"] = suportes.count("S")
+            valores["afirmacoes_anotadas"] = len(suportes)
+        corretas = decisoes_correcao({item["chave"]: rotulos})
+        if corretas:
+            valores["correcao_resposta"] = int(corretas[0] == "S")
+        base = base_resultado(manifesto, item)
+        linhas.extend({**base, "metrica": chave, "valor": valor} for chave, valor in valores.items())
+    return linhas
 
 
 def valor_anotado(linhas, campo, chave):
@@ -1022,6 +1050,7 @@ def resumir(nomes, destino, bootstrap):
         if tipo == "texto":
             if any(i["rag"] and i["referencia"]["expected_action"] == "responder" for i in itens):
                 registar(FONTES)
+            resultados.extend(resultados_anotacao(manifesto, itens, pasta_anotacoes))
             texto.extend(tabela_texto(manifesto, itens, bootstrap, pasta_anotacoes))
         else:
             imagem.extend(tabela_imagem(manifesto, itens, bootstrap))

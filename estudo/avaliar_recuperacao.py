@@ -4,12 +4,12 @@ import json
 import re
 from pathlib import Path
 
-from src.apoio import ErroProjeto
+from src.apoio import ErroProjeto, agora
 from src.config import carregar_config
 from src.indice import obter_cliente, pesquisar_query_qdrant, descrever_colecao
 
-from .avaliar import PERGUNTAS
-from .metricas import carregar_fontes, posicao_fonte, posicao_passagem
+from .avaliar import PERGUNTAS, commit_atual
+from .metricas import carregar_fontes, csv_gravar, posicao_fonte, posicao_passagem
 
 # Avaliação de recuperação documental integrada, ligada aos mesmos parâmetros da aplicação.
 
@@ -20,6 +20,20 @@ def carregar_perguntas(caminho, split):
     if split != "todos":
         linhas = [l for l in linhas if l["split"] == split]
     return linhas
+
+
+COLUNAS_RESUMO = ("nivel", "k", "recall", "mrr", "n_perguntas", "n_avaliaveis", "cobertura",
+                  "split", "modo", "reranker", "k_candidatos", "data", "commit")
+
+
+def linha_resumo(nivel, ranks, n_perguntas):
+    """Recall e MRR das posições indicadas; None significa que a fonte não foi recuperada."""
+    n = len(ranks)
+    return {
+        "nivel": nivel, "n_perguntas": n_perguntas, "n_avaliaveis": n, "cobertura": n / n_perguntas,
+        "recall": sum(r is not None for r in ranks) / n if n else None,
+        "mrr": sum(1 / r for r in ranks if r) / n if n else None,
+    }
 
 
 PASTA_SCRIPT = Path(__file__).resolve().parent
@@ -47,7 +61,7 @@ def main():
     ap.add_argument("--split", default="validacao",
                     choices=["validacao", "teste", "todos"])
     ap.add_argument("-k", type=int, default=5)
-    ap.add_argument("--saida", help="CSV com o resultado por pergunta")
+    ap.add_argument("--saida", help="CSV com o resultado por pergunta; o resumo fica ao lado, com o sufixo -resumo")
     ap.add_argument("--reranker", action="store_true", help="reordena os candidatos com o cross-encoder")
     ap.add_argument("--candidatos", type=int, help="por omissão, usa k_candidatos da configuração")
     ap.add_argument("--limite", type=int, help="Ensaio curto apenas na validação.")
@@ -175,6 +189,14 @@ def main():
             w = csv.DictWriter(f, fieldnames=campos)
             w.writeheader()
             w.writerows(linhas)
+        if n:
+            niveis = {"documento": "documento", "pagina_exata": "pág ±0", "pagina_vizinha": "pág ±1"}
+            resumo = [linha_resumo(nivel, [r[chave] for _, r, _ in resp], n) for nivel, chave in niveis.items()]
+            resumo.append(linha_resumo("passagem", [l["rank_passagem"] for l in avaliadas], n))
+            comum = {"k": args.k, "split": args.split, "modo": args.modo, "reranker": args.reranker,
+                     "k_candidatos": config.k_candidatos, "data": agora(), "commit": commit_atual()}
+            saida = Path(args.saida)
+            csv_gravar(saida.with_name(f"{saida.stem}-resumo.csv"), COLUNAS_RESUMO, [{**l, **comum} for l in resumo])
 
 
 if __name__ == "__main__":

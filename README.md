@@ -258,7 +258,7 @@ unzip ./ficheiros_setup/outro.zip -d ./estudo/dados/imagens
 python -m estudo.preparar_cnn
 ```
 
-Os detalhes da preparação estão no [README do estudo](estudo/README.md#preparar-o-fieldvitis-e-avaliar-imagens).
+Os detalhes da preparação estão no [README do estudo](estudo/README.md#3-preparar-as-imagens).
 
 ## 4. Utilização da aplicação
 

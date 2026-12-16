@@ -470,6 +470,11 @@ class PassagemFonte(unittest.TestCase):
                 self.assertEqual(linha["rank_pág ±0"], "1")
                 self.assertEqual(linha["hit_passagem"], esperado)
                 self.assertEqual(buscar.call_args.args[0], self.pergunta["pergunta"])
+                resumo = {r["nivel"]: r for r in metricas.csv_ler(Path(tmp) / "recall-resumo.csv")}
+                self.assertEqual(resumo["pagina_exata"]["recall"], "1.0")
+                # Sem passagens validadas, o Recall da passagem fica vazio, e não zero.
+                self.assertEqual(resumo["passagem"]["recall"], "0.0" if fontes else "")
+                self.assertEqual(resumo["passagem"]["cobertura"], "1.0" if fontes else "0.0")
 
 
 class DoencaNaResposta(unittest.TestCase):
@@ -845,6 +850,33 @@ class PercursosAvaliacao(unittest.TestCase):
         for chamada, nome in zip(resumir.call_args_list, ("ensaio_a", "ensaio_b")):
             self.assertEqual(chamada.args, ([nome], avaliar.caminho_execucao(nome) / "metricas", 1000))
 
+    def test_resultados_incluem_contagens_do_consenso_por_resposta(self):
+        partes = [{"texto": t, "fontes": [], "trechos": []} for t in ("Primeira.", "Segunda.", "Terceira.")]
+        comuns = {"tipo": "texto", "split": "validacao", "modo": "llm_cnn_rag", "modelo": "simulado", "seed": 42,
+                  "repeticao": 1, "temperatura": 0, "data": "",
+                  "referencia": {"id": "Q1", "pergunta": "Pergunta?", "resposta_ref": "", "expected_action": "responder"}}
+        itens = [item("r1", partes=partes, **comuns), item("r2", partes=partes[:1], **comuns),
+                 item("r3", **{**comuns, "estado": "recusa"})]
+        manifesto = {"execucao": "ensaio", "parametros": {"tipo": "texto", "commit": "simulado"}}
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            with patch.object(metricas, "carregar", return_value=(manifesto, itens)):
+                metricas.preparar_anotacao("ensaio", pasta)
+            self.assertEqual(metricas.resultados_anotacao(manifesto, itens, pasta), [])
+            folha = pasta / "ensaio/consenso.csv"
+            linhas = metricas.csv_ler(folha)
+            # A segunda resposta fica por anotar e a terceira é uma recusa: nenhuma deve gerar linhas.
+            for linha, suporte in zip([r for r in linhas if r["chave_resposta"] == "r1"], ("S", "parcial", "N")):
+                linha["suportada"] = suporte
+            linhas[0]["resposta_correta"] = "S"
+            metricas.csv_gravar(folha, metricas.COLUNAS_ANOTACAO, linhas)
+            resultados = metricas.resultados_anotacao(manifesto, itens, pasta)
+        self.assertEqual({r["metrica"]: r["valor"] for r in resultados},
+                         {"afirmacoes_suportadas": 1, "afirmacoes_anotadas": 3, "correcao_resposta": 1})
+        self.assertEqual(len(resultados), 3)
+        self.assertEqual({r["id_pergunta_ou_imagem"] for r in resultados}, {"Q1"})
+        self.assertEqual(set(resultados[0]), set(metricas.COLUNAS_RESULTADOS))
+
     def test_exportacao_conjunta_exige_destino_explicito(self):
         with tempfile.TemporaryDirectory() as tmp, \
                 patch("sys.argv", ["metricas", "resumir", "--execucoes", "ensaio_a", "ensaio_b", "--destino", tmp]), \
@@ -886,6 +918,10 @@ class PercursosAvaliacao(unittest.TestCase):
             self.assertEqual(linha["rank_documento"], "2")
             self.assertEqual(linha["rank_pág ±0"], "3")
             self.assertEqual(linha["rank_pág ±1"], "2")
+            resumo = {r["nivel"]: r for r in metricas.csv_ler(Path(tmp) / "recuperacao-resumo.csv")}
+            self.assertEqual([resumo[n]["recall"] for n in ("documento", "pagina_exata", "pagina_vizinha")], ["1.0"] * 3)
+            self.assertEqual(float(resumo["documento"]["mrr"]), 1 / 2)
+            self.assertAlmostEqual(float(resumo["pagina_exata"]["mrr"]), 1 / 3)
 
     def test_comparacao_visual_inclui_imagens_outro_para_medir_rejeicao(self):
         manifesto = apoio.ler_json(FICHEIRO_SPLITS)

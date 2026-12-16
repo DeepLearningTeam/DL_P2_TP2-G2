@@ -14,6 +14,8 @@ O comando seguinte cria três CSV em `estudo/paper/fidelidade/NOME/`. Efetuar a 
 python -m estudo.metricas anotar --execucao NOME
 ```
 
+As folhas de `texto-final` são guardadas no Git. As das restantes execuções ficam só no computador onde foram criadas.
+
 Os dois anotadores trabalham nas folhas numeradas. Guardam a decisão conjunta em `consenso.csv`.
 
 - Cada linha de afirmação corresponde a texto gerado. A nota visual automática fica fora da anotação. Ler a resposta completa em `estudo/execucoes/NOME/itens/<chave_resposta>.json`. `trechos_no_json` identifica os excertos exatos no campo `recuperadas`. Abrir a página do PDF se o trecho não for suficiente para interpretar o contexto.
@@ -42,7 +44,7 @@ Depois do consenso:
 python -m estudo.metricas resumir --execucoes NOME
 ```
 
-Os resumos são exportados por omissão para `estudo/execucoes/<execucao>/metricas/`. Para o relatório, reunir as execuções selecionadas numa única exportação para uma pasta nova. O ficheiro `exportacao.json` regista os hashes dos dados utilizados, incluindo os das três folhas de anotação. As folhas permanecem em `estudo/paper/fidelidade/<execucao>/`.
+Os resumos são exportados por omissão para `estudo/execucoes/<execucao>/metricas/`. Para o relatório, reunir as execuções finais numa única exportação com `--destino estudo/paper`, como indicado no [README do estudo](../../README.md#53-gerar-as-tabelas). O ficheiro `exportacao.json` regista os hashes dos dados utilizados, incluindo os das três folhas de anotação. As folhas permanecem em `estudo/paper/fidelidade/<execucao>/`.
 
 Folhas já existentes são preservadas por `anotar`. Para as completar, acrescentar manualmente a coluna `pedido_identificacao` e eventuais linhas em falta para recusas/falhas, mantendo as mesmas chaves nas três folhas. Uma folha antiga sem esta coluna é tratada como marcação de pedido pendente. Se a folha antiga incluir uma linha da nota visual automática, rever as decisões sobre a resposta a partir do texto gerado e registá-las na primeira linha de texto gerado. Retirar a linha da nota das três folhas, mantendo os identificadores das restantes linhas.
 

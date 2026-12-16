@@ -29,5 +29,6 @@ estudo/dados/imagens/*
 !estudo/dados/imagens/.gitkeep
 estudo/paper/fidelidade/*
 !estudo/paper/fidelidade/README.md
+!estudo/paper/fidelidade/texto-final/
 estudo/execucoes/*
 !estudo/execucoes/.gitkeep
