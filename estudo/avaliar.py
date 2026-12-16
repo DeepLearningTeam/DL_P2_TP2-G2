@@ -43,6 +43,8 @@ def ler_perguntas():
         acao = linha["expected_action"]
         if acao not in {"responder", "recusar"}:
             raise ErroProjeto(f"{identificador}: expected_action inválido.")
+        if acao == "recusar" and not doc and not linha["pagina_pdf"]:
+            continue  # Nenhum documento do corpus contém a resposta.
         if doc not in fontes or (doc in indice) != (acao == "responder"):
             raise ErroProjeto(f"{identificador}: fonte e ação esperada são incompatíveis.")
         if not 1 <= int(linha["pagina_pdf"]) <= int(fontes[doc]["paginas"]):

@@ -165,7 +165,7 @@ def filtrar_anotacoes(linhas, itens, tipo, nome):
     return list(validas.values())
 
 
-def preparar_anotacao(nome, destino=PASTA_ANOTACOES):
+def preparar_anotacao(nome, destino=PASTA_ANOTACOES, folhas=FOLHAS_ANOTACAO):
     manifesto, itens = carregar(nome)
     tipo = manifesto["parametros"]["tipo"]
     conversa = tipo == "conversa_imagem"
@@ -190,7 +190,7 @@ def preparar_anotacao(nome, destino=PASTA_ANOTACOES):
                 "origem_sha256": assinatura_json([nome, item, numero]),
             })
     pasta = destino / nome
-    for nome_csv in FOLHAS_ANOTACAO:
+    for nome_csv in folhas:
         caminho = pasta / nome_csv
         if caminho.exists():
             print(f"Já existe: {caminho}")
@@ -999,14 +999,14 @@ def tabela_conversas_imagem(manifesto, itens, bootstrap, pasta_anotacoes, refere
     return tabela
 
 
-def resumir(nomes, destino, bootstrap):
+def resumir(nomes, destino, bootstrap, pasta_anotacoes=None):
     resultados, texto, imagem, respostas_imagem = [], [], [], []
     conversas_imagem, confusao = [], []
     execucoes_foto = {}
     dados_imagem = None
     execucoes_exportadas = []
     ficheiros = {}
-    pasta_anotacoes = PASTA_ANOTACOES
+    pasta_anotacoes = pasta_anotacoes or PASTA_ANOTACOES
 
     def registar(caminho):
         if caminho not in ficheiros:
@@ -1095,6 +1095,8 @@ def main():
     tabelas.add_argument("--destino", type=Path,
                          help="Pasta de exportação; por omissão, estudo/execucoes/<execucao>/metricas.")
     tabelas.add_argument("--bootstrap", type=int, default=1000)
+    tabelas.add_argument("--anotacoes", type=Path,
+                         help="Pasta das folhas de anotação; por omissão, estudo/paper/fidelidade.")
     args = parser.parse_args()
     try:
         if args.acao == "anotar":
@@ -1105,10 +1107,10 @@ def main():
             if args.bootstrap < 1:
                 parser.error("--bootstrap tem de ser positivo.")
             if args.destino is not None:
-                resumir(args.execucoes, args.destino, args.bootstrap)
+                resumir(args.execucoes, args.destino, args.bootstrap, args.anotacoes)
             else:
                 for nome in args.execucoes:
-                    resumir([nome], caminho_execucao(nome) / "metricas", args.bootstrap)
+                    resumir([nome], caminho_execucao(nome) / "metricas", args.bootstrap, args.anotacoes)
     except (ErroProjeto, OSError, ValueError) as erro:
         parser.exit(1, f"{erro}\n")
 

@@ -11,7 +11,7 @@ correr os modelos  →  anotar as respostas  →  resumir em tabelas  →  desen
    execucoes/          paper/fidelidade/       paper/tabelas/        paper/figuras/saida/
 ```
 
-Só o primeiro passo usa os modelos e é demorado. Os restantes leem o que ficou guardado e podem ser repetidos.
+Só o primeiro passo usa os modelos. A anotação é feita por duas pessoas e pode demorar várias horas a cada uma; em alternativa, pode ser feita por uma IA ([secção 6.3](#63-anotação-por-ia)). Os passos seguintes leem o que ficou guardado e podem ser repetidos.
 
 | Avaliação | O que compara | Secção |
 |---|---|---|
@@ -34,6 +34,7 @@ estudo/
 ├── execucoes/           Respostas em bruto, uma pasta por execução (só local)
 ├── paper/
 │   ├── fidelidade/      Folhas de anotação
+│   ├── anotacao_ia/     Pacote e folha da anotação por IA
 │   ├── figuras/         Scripts das figuras e figuras finais
 │   ├── tabelas/         Tabelas do relatório
 │   ├── leituras/        Fichas de leitura
@@ -82,7 +83,7 @@ A preparação confere as imagens com o manifesto original (MD5), calcula o SHA-
 | Teste | 77 | 22 | 99 |
 | Holdout | 50 | 14 | 64 |
 
-As perguntas já estão no repositório: 20 de validação e 20 de teste, cada conjunto com 15 para responder e cinco para recusar.
+As perguntas já estão no repositório: 20 de validação (15 para responder e cinco para recusar) e 24 de teste (15 para responder e nove para recusar).
 
 **Fontes e licenças**
 
@@ -163,7 +164,7 @@ python -m estudo.avaliar imagem --execucao visao-final-holdout --modelos cnn vlm
 
 | Resultado em `estudo/execucoes/` | Conteúdo |
 |---|---|
-| `texto-final/` | 360 respostas: 20 perguntas, três condições, duas temperaturas e três repetições |
+| `texto-final/` | 432 respostas: 24 perguntas, três condições, duas temperaturas e três repetições |
 | `recuperacao-teste.csv` | Posição da fonte certa em cada pergunta |
 | `recuperacao-teste-resumo.csv` | Recall, MRR e cobertura por documento, página exata, página vizinha e passagem de referência |
 | `visao-final-teste/` | 198 classificações: 99 imagens, CNN e VLM |
@@ -188,7 +189,7 @@ python -m estudo.metricas anotar --execucao texto-final
 
 </details>
 
-O comando cria `anotador_1.csv`, `anotador_2.csv` e `consenso.csv` em `estudo/paper/fidelidade/texto-final/`. Os dois anotadores preenchem as suas folhas em separado e registam depois a decisão conjunta no consenso.
+O comando cria `anotador_1.csv`, `anotador_2.csv` e `consenso.csv` em `estudo/paper/fidelidade/texto-final/`. Os dois anotadores preenchem as suas folhas em separado e registam depois a decisão conjunta no consenso. Para a anotação por IA, seguir a [secção 6.3](#63-anotação-por-ia).
 
 | Coluna | Onde | O que preencher |
 |---|---|---|
@@ -338,6 +339,61 @@ python -m estudo.metricas resumir --execucoes conversas-piloto
 - **Resultado:** `metricas/tabelas/conversas_imagem.csv`, na pasta da execução. Com uma única fotografia, o intervalo de confiança fica vazio.
 - **Casos do piloto:** P02, P04 e P05 são imagens do treino da CNN e servem só para ensaio funcional. P01 é uma imagem `Outro`, para testar a rejeição.
 - **Novos casos:** indicar `validacao` ou `holdout` na coluna `conjunto` e selecioná-los com `--conjunto`. Fixar os do holdout antes de os executar.
+
+### 6.3. Anotação por IA
+
+Alternativa à [secção 5.2](#52-anotar-as-respostas-de-texto), para execuções de texto. As folhas ficam numa pasta própria e não substituem as humanas.
+
+**1. Criar o pacote**, depois de concluída a execução:
+
+**Windows PowerShell**
+
+```powershell
+.\.venv\Scripts\python.exe -m estudo.pacote_ia --execucao texto-final
+```
+
+<details>
+<summary><b>macOS ou Linux</b></summary>
+
+```bash
+python -m estudo.pacote_ia --execucao texto-final
+```
+
+</details>
+
+| Ficheiro em `estudo/paper/anotacao_ia/texto-final/` | Conteúdo |
+|---|---|
+| `pacote.md` | Regras, perguntas, referências, respostas e texto dos trechos citados |
+| `consenso.csv` | Folha a preencher pela IA. Tem este nome porque é o que os programas procuram; não há consenso entre pessoas |
+
+**2. Enviar os dois ficheiros à IA** e pedir que siga as instruções do `pacote.md`. Não é preciso enviar os PDF: o pacote já inclui os trechos. Usar uma IA diferente do modelo avaliado e que aceite ficheiros com este tamanho.
+
+**3. Guardar o CSV devolvido** sobre o `consenso.csv` da mesma pasta. Confirmar que a coluna `anotador` identifica o modelo e rever uma amostra das marcas.
+
+**4. Gerar as tabelas e as figuras** como nas secções [5.3](#53-gerar-as-tabelas) e [5.4](#54-desenhar-as-figuras), trocando estes três comandos:
+
+**Windows PowerShell**
+
+```powershell
+.\.venv\Scripts\python.exe -m estudo.metricas resumir --execucoes texto-final visao-final-teste visao-final-holdout --destino estudo/paper --anotacoes estudo/paper/anotacao_ia
+.\.venv\Scripts\python.exe -m estudo.paper.figuras.fig2 --anotacoes estudo/paper/anotacao_ia
+.\.venv\Scripts\python.exe -m estudo.paper.figuras.fig3 --anotacoes estudo/paper/anotacao_ia
+```
+
+<details>
+<summary><b>macOS ou Linux</b></summary>
+
+```bash
+python -m estudo.metricas resumir --execucoes texto-final visao-final-teste visao-final-holdout --destino estudo/paper --anotacoes estudo/paper/anotacao_ia
+python -m estudo.paper.figuras.fig2 --anotacoes estudo/paper/anotacao_ia
+python -m estudo.paper.figuras.fig3 --anotacoes estudo/paper/anotacao_ia
+```
+
+</details>
+
+- **Verificação:** na `tabela2.csv`, `cobertura_fidelidade` e `cobertura_correcao_resposta` devem ser 1. Um valor menor indica linhas por preencher ou alteradas pela IA, que o resumo ignora.
+- **Kappa:** não é calculado, porque exige as folhas de dois anotadores.
+- **Repetição:** com a mesma folha, as tabelas são iguais. Um novo pedido à IA pode dar marcas diferentes.
 
 ## 7. Problemas comuns
 

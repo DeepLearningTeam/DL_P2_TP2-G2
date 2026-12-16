@@ -21,7 +21,7 @@ def tearDownModule():
 
 from PIL import Image
 
-from estudo import FICHEIRO_SPLITS, analise, avaliar, avaliar_recuperacao, metricas, preparar_cnn
+from estudo import FICHEIRO_SPLITS, analise, avaliar, avaliar_recuperacao, metricas, pacote_ia, preparar_cnn
 from estudo.preparar_cnn import validar_manifesto
 from src import apoio, indice, rag
 from src.apoio import ErroProjeto, sha256
@@ -271,6 +271,63 @@ class MetricasAvaliacao(unittest.TestCase):
         self.assertEqual(valores["n_anotadas_correcao_resposta"]["valor"], 2)
         self.assertAlmostEqual(valores["kappa_cohen"]["valor"], 0.4)
         self.assertEqual(valores["kappa_cohen"]["n_unidades"], 3)
+
+
+class AnotacaoPorIA(unittest.TestCase):
+    def setUp(self):
+        self.manifesto = {"execucao": "ensaio", "parametros": {
+            "tipo": "texto", "temperaturas": [0], "split": "validacao", "commit": "abc"}}
+        referencia = {"id": "Q1", "pergunta": "Por onde entra o fungo?", "resposta_ref": "Por feridas.",
+                      "expected_action": "responder", "doc_id": "D02", "pagina_pdf": "6"}
+        comum = {"modo": "llm_cnn_rag", "modelo": "ensaio", "temperatura": 0, "split": "validacao",
+                 "referencia": referencia, "rag": True, "tipo": "texto", "data": "2026-12-16", "seed": 1}
+        recuperadas = [{"id": "t1", "doc": "D02", "pagina": 6, "texto": "Entra por feridas recentes."},
+                       {"id": "t2", "doc": "D02", "pagina": 7, "texto": "Trecho nunca citado."}]
+        self.itens = [
+            item(chave, **comum, repeticao=n, recuperadas=recuperadas,
+                 partes=[{"texto": "Entra por feridas.", "fontes": ["D02:6"], "trechos": ["t1"]},
+                         {"texto": "Frase sem fonte.", "fontes": [], "trechos": []}])
+            for n, chave in enumerate(("r1", "r2"), 1)
+        ] + [item("recusa", **comum, repeticao=3, recuperadas=recuperadas, estado="recusa")]
+
+    def test_pacote_tem_todas_as_afirmacoes_e_cada_trecho_citado_uma_vez(self):
+        texto = pacote_ia.escrever_pacote("ensaio", self.itens)
+        for identificador in ("`r1:1`", "`r1:2`", "`r2:1`", "`r2:2`"):
+            self.assertEqual(texto.count(identificador), 1)
+        self.assertIn("as 4 afirmações", texto)
+        self.assertEqual(texto.count("Entra por feridas recentes."), 1)
+        self.assertNotIn("Trecho nunca citado.", texto)
+        self.assertNotIn("`recusa`", texto)
+
+    def test_trecho_citado_em_falta_impede_o_pacote(self):
+        self.itens[0]["partes"][0]["trechos"] = ["outro"]
+        with self.assertRaisesRegex(ErroProjeto, "não está na resposta guardada"):
+            pacote_ia.escrever_pacote("ensaio", self.itens)
+
+    def test_folha_da_ia_fica_separada_e_so_conta_quando_indicada(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(metricas, "carregar", return_value=(self.manifesto, self.itens)), \
+                patch.object(pacote_ia, "carregar", return_value=(self.manifesto, self.itens)), \
+                patch.object(metricas, "PASTA_ANOTACOES", Path(tmp) / "humanas"):
+            raiz = Path(tmp)
+            pacote_ia.preparar_pacote("ensaio", raiz / "ia")
+            self.assertEqual({p.name for p in (raiz / "ia/ensaio").iterdir()}, {"consenso.csv", "pacote.md"})
+            linhas = metricas.csv_ler(raiz / "ia/ensaio/consenso.csv")
+            for linha in linhas:
+                linha["suportada"] = "S" if linha["fonte_citada"] else "N"
+                linha["resposta_correta"] = "S" if linha["id_afirmacao"].endswith(":1") else ""
+            metricas.csv_gravar(raiz / "ia/ensaio/consenso.csv", metricas.COLUNAS_ANOTACAO, linhas)
+            pacote_ia.preparar_pacote("ensaio", raiz / "ia")  # Repetir não apaga as marcas.
+            valores = {}
+            for nome, pasta in (("ia", raiz / "ia"), ("humanas", None)):
+                metricas.resumir(["ensaio"], raiz / nome / "saida", 10, pasta)
+                valores[nome] = {r["metrica"]: r["valor"] for r in
+                                 metricas.csv_ler(raiz / nome / "saida/tabelas/tabela2.csv")}
+        self.assertEqual(valores["ia"]["fidelidade"], "0.5")
+        self.assertEqual(valores["ia"]["cobertura_fidelidade"], "1.0")
+        self.assertEqual(valores["ia"]["cobertura_correcao_resposta"], "1.0")
+        self.assertNotIn("kappa_cohen", valores["ia"])
+        self.assertNotIn("fidelidade", valores["humanas"])
 
 
 class PassagemFonte(unittest.TestCase):
@@ -820,6 +877,16 @@ class DoencaNaResposta(unittest.TestCase):
 
 
 class PercursosAvaliacao(unittest.TestCase):
+    def test_so_a_recusa_dispensa_documento_de_referencia(self):
+        cabecalho = "id,pergunta,tipo,doenca,resposta_ref,doc_id,pagina_pdf,expected_action,split,passagem_ref\n"
+        with tempfile.TemporaryDirectory() as tmp, patch.object(avaliar, "PERGUNTAS", Path(tmp) / "perguntas.csv"):
+            avaliar.PERGUNTAS.write_text(cabecalho + "Q1,Pergunta?,tratamento,x,Sem dados.,,,recusar,teste,\n", encoding="utf-8")
+            self.assertEqual(avaliar.ler_perguntas()[0]["doc_id"], "")
+            for fim in (",,responder", ",6,recusar", "D02,6,recusar"):
+                avaliar.PERGUNTAS.write_text(cabecalho + f"Q1,Pergunta?,tratamento,x,Sem dados.,{fim},teste,\n", encoding="utf-8")
+                with self.assertRaises(ErroProjeto):
+                    avaliar.ler_perguntas()
+
     def test_avaliacao_guarda_referencia_sem_a_enviar(self):
         with tempfile.TemporaryDirectory() as tmp, \
              patch.object(avaliar, "RUNS", Path(tmp)), \
@@ -848,7 +915,7 @@ class PercursosAvaliacao(unittest.TestCase):
             metricas.main()
         self.assertEqual(resumir.call_count, 2)
         for chamada, nome in zip(resumir.call_args_list, ("ensaio_a", "ensaio_b")):
-            self.assertEqual(chamada.args, ([nome], avaliar.caminho_execucao(nome) / "metricas", 1000))
+            self.assertEqual(chamada.args, ([nome], avaliar.caminho_execucao(nome) / "metricas", 1000, None))
 
     def test_resultados_incluem_contagens_do_consenso_por_resposta(self):
         partes = [{"texto": t, "fontes": [], "trechos": []} for t in ("Primeira.", "Segunda.", "Terceira.")]
@@ -882,7 +949,7 @@ class PercursosAvaliacao(unittest.TestCase):
                 patch("sys.argv", ["metricas", "resumir", "--execucoes", "ensaio_a", "ensaio_b", "--destino", tmp]), \
                 patch.object(metricas, "resumir") as resumir:
             metricas.main()
-            resumir.assert_called_once_with(["ensaio_a", "ensaio_b"], Path(tmp), 1000)
+            resumir.assert_called_once_with(["ensaio_a", "ensaio_b"], Path(tmp), 1000, None)
 
     def test_analise_tem_destino_local_a_execucao(self):
         with patch("sys.argv", ["analise", "--execucao", "ensaio"]), patch.object(analise, "analisar") as analisar:

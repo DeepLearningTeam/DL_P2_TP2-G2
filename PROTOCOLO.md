@@ -17,7 +17,7 @@ Identificar hipóteses numa folha de videira e responder a perguntas de viticult
 
 - **Imagens.** FieldVitis v2, CC BY 4.0, com 158 saudáveis, 200 esca, 158 mancha-das-folhas e 39 podridão-negra, acrescido de 160 imagens `Outro`, com fontes em `estudo/treino_cnn/data/outro_fontes.csv`. A seed 1 tem 454 imagens de treino, 98 de validação, 99 de teste e 64 de holdout, com seed de reserva 2026. As 555 imagens originais mantêm as suas divisões: 352/76/77 e 50 reservadas. O manifesto ativo `estudo/dados/splits.json` adapta as divisões recebidas sem novo sorteio; o ficheiro original das seeds 0/1/2 é `data/originais/cnn/splits.json`. A unidade disponível é a imagem. A preparação verifica duplicados exatos e sobreposições; estas verificações não demonstram separação por videira/local nem ausência de quase duplicados. [FieldVitis v2](https://doi.org/10.5281/zenodo.17307846)
 - **Documentos.** `data/corpus.csv` conserva o título, a entidade, a data, o URL, a licença e o SHA-256. Indexam-se os 14 documentos marcados com `sim`. D07 fica excluído da indexação. D10–D12 e D14 ficam reservados para avaliar a recusa. D14 fornece as referências das seis perguntas de recusa de sintomas e tratamento.
-- **Perguntas.** 20 de validação e 20 de teste, com 15 respondíveis e cinco de recusa em cada conjunto. As referências, páginas e ações esperadas foram conferidas com os PDF, incluindo a procura de evidência equivalente no índice para as perguntas de recusa.
+- **Perguntas.** 20 de validação, com 15 respondíveis e cinco de recusa, e 24 de teste, com 15 respondíveis e nove de recusa. As referências, páginas e ações esperadas foram conferidas com os PDF, com apoio de IA, incluindo a procura de evidência equivalente no índice para as perguntas de recusa. Antes da corrida final, um elemento do grupo reviu as 24 perguntas de teste; as 20 de validação não tiveram essa revisão humana completa. Q041–Q044, sobre tratamentos e medidas contra a flavescência dourada, foram acrescentadas ao teste em 16/12/2026, antes da corrida, por sugestão do docente: as anteriores sobre esta doença eram todas de regulamentação. Foram propostas com apoio de IA e conferidas nos documentos por um elemento do grupo. Nas três primeiras, o índice trata o tema mas não contém o dado pedido, pelo que não têm documento de referência; a resposta à Q044 está em D11, fora do índice.
 
 ## 4. Métricas e anotação
 
@@ -37,6 +37,8 @@ Na avaliação textual, a métrica principal é a fidelidade, porque o maior ris
 | Latência | Tempo de processamento por item. Em `imagem`, inclui a abertura da fotografia. Em `respostas-imagem`, a fotografia é aberta uma vez antes da medição por modo. Quando a CNN aceita uma imagem, o tempo por item inclui o Grad-CAM e a codificação JPEG do mapa. A latência de classificação da CNN vai da entrada em `prever` até à decisão, antes do mapa. Inclui carregamento ou reutilização do modelo, pré-processamento e inferência. Publicam-se as duas médias quando disponíveis. |
 
 Dois anotadores fazem a revisão independente de cada resposta, um por folha, e resolvem as divergências numa folha de consenso. Quem escreveu uma pergunta fica fora da sua verificação de fidelidade. Calcula-se o kappa de Cohen nas afirmações avaliadas por ambos os anotadores, em respostas de texto e com fotografia.
+
+Os resultados preliminares do P2-D4 usam anotação por IA, guardada à parte. Os resultados finais usam a anotação humana descrita acima.
 
 ## 5. Arquitetura e condições
 
@@ -140,7 +142,7 @@ Cada item guarda estado, parâmetros, latência e, quando aplicável, passagens 
 - **Sensibilidade do VLM ao prompt.** Em ensaios com 18 imagens de validação, mudar a ordem das classes ou usar nomes em português mudou a classe escolhida por omissão (esca, saudável ou mancha-das-folhas), com 3 a 8 acertos em 18. O prompt não foi alterado.
 - **Qwen3 1.7B em conversa.** Em seguimentos, o modelo pode devolver uma lista vazia apesar de haver evidência recuperada, e o âmbito pode classificar mal a mensagem. Um modelo maior (qwen3:4b) reduziu as gerações vazias, mas manteve-se o 1.7B.
 - **Mesma fonte no treino e no teste.** As folhas do treino, do teste e do holdout vêm todas do FieldVitis, que não foi recolhido especificamente em vinhas portuguesas. Os resultados não medem o desempenho com fotografias de outra origem.
-- **Amostras pequenas.** O teste tem cinco perguntas de recusa, pelo que o limiar de 80% da H2 corresponde a quatro em cinco; o holdout tem quatro casos de podridão-negra. Os intervalos de confiança da recusa e do recall dessa classe serão largos e podem não permitir conclusões.
+- **Amostras pequenas.** O teste tem nove perguntas de recusa, pelo que o limiar de 80% da H2 corresponde a oito em nove; o holdout tem quatro casos de podridão-negra. Os intervalos de confiança da recusa e do recall dessa classe serão largos e podem não permitir conclusões.
 
 ## 10. Critério de sucesso
 
