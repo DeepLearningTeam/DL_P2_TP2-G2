@@ -6,13 +6,25 @@
       "tipo": "texto",
       "manifesto_sha256": "448ebd1bb9300792327647d9cbcf6c98c114cc441148b9bd5e1fb92e3300c71e",
       "itens_sha256": "823060c153558a424fb7a4182e2af225b0cd7feb20cefe6df0ac83d5c7158da0"
+    },
+    {
+      "nome": "visao-final-teste",
+      "tipo": "imagem",
+      "manifesto_sha256": "330143da731b378accbdf201de23ec00f4d7ad6df314569b0b9f6777f12433c6",
+      "itens_sha256": "6c9a3f17ea13f1085466137e9bf3689442b1896f476f31837693f2d8acc1ec91"
+    },
+    {
+      "nome": "visao-final-holdout",
+      "tipo": "imagem",
+      "manifesto_sha256": "d446fb174ddcf354e8bb6a7b7b8f60beb8ee6727f443239137a2c43dbb3cd009",
+      "itens_sha256": "d128d06814713e1dd673e37cb4acc096dc0b8911f25adc975c61c04985a710b4"
     }
   ],
   "ficheiros_sha256": {
-    "estudo/metricas.py": "c3f5a6ebfccefb5d8ce155e33b7f4e3f1c140aa0b432aed9a9b595254cc24de7",
+    "estudo/metricas.py": "3af004f5bc3e0f3d74927e713e7f37a2e875f0ead5af62e9caa407a7eb68be47",
     "estudo/paper/anotacao_ia/texto-final/anotador_1.csv": null,
     "estudo/paper/anotacao_ia/texto-final/anotador_2.csv": null,
     "estudo/paper/anotacao_ia/texto-final/consenso.csv": "657bf8b12b8ceaded7010822a1bacab259e6e95c5306f9c5cddc301769f6ce97",
-    "estudo/dados/perguntas/passagens_fonte.csv": "579c921490191b9107d5a615a627532e4a5dc6b307bc567f5efde33904679a72"
+    "estudo/dados/perguntas/passagens_fonte.csv": "2563719a6c4a43b671e7a568c6e102e9949efc246533e9a208352520a0e04365"
   }
 }
