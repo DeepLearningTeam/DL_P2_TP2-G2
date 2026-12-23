@@ -1,6 +1,25 @@
 # Folhas de fidelidade
 
-O comando seguinte cria três CSV em `estudo/paper/fidelidade/NOME/`. Efetuar a exportação após concluir a execução.
+## Amostra de `texto-final`
+
+As respostas de texto da avaliação final são anotadas numa página, por amostragem. Os passos estão no [README do estudo](../../README.md#52-anotar-as-respostas-de-texto). As regras são as mesmas para todos:
+
+| Marca | Quando usar | Exemplo inventado |
+|---|---|---|
+| Apoia tudo (`S`) | Tudo o que a afirmação diz está no excerto, mesmo por outras palavras | «Deve tratar-se na altura da floração.» |
+| Só em parte (`parcial`) | Uma parte está no excerto e outra não | «Trata-se à floração e repete-se após chuva forte.» |
+| Não apoia (`N`) | O essencial não está no excerto, ou o excerto diz o contrário | «O tratamento faz-se à vindima.» |
+
+Excerto usado nos exemplos: «O tratamento faz-se à floração e repete-se 14 dias depois.»
+
+- Avaliar pelo excerto citado e não pelo conhecimento do tema.
+- Com `parcial` ou `N`, escolher o tipo de erro: `inventado`, `fonte_errada`, `desatualizado` ou `outro`.
+- A resposta está correta quando responde ao que foi perguntado e não lhe falta nada importante face à referência. Este juízo é independente do anterior: uma resposta pode estar certa e citar mal.
+- Se a afirmação tiver sido cortada pelo limite de tamanho, avaliar só o que está escrito.
+
+## Folhas completas
+
+Nas restantes execuções, os dois anotadores preenchem as folhas diretamente. O comando seguinte cria três CSV em `estudo/paper/fidelidade/NOME/`. Efetuar a exportação após concluir a execução.
 
 **Windows PowerShell**
 

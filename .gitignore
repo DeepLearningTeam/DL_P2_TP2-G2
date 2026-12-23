@@ -30,6 +30,7 @@ estudo/dados/imagens/*
 estudo/paper/fidelidade/*
 !estudo/paper/fidelidade/README.md
 !estudo/paper/fidelidade/texto-final/
+estudo/paper/fidelidade/texto-final/local/
 estudo/paper/anotacao_ia/*
 !estudo/paper/anotacao_ia/texto-final/
 estudo/execucoes/*

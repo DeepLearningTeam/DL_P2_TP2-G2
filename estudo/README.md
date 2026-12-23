@@ -33,7 +33,7 @@ estudo/
 │   └── splits.json      Divisão das imagens em treino, validação, teste e holdout
 ├── execucoes/           Respostas em bruto, uma pasta por execução (só local)
 ├── paper/
-│   ├── fidelidade/      Folhas de anotação
+│   ├── fidelidade/      Amostra e folhas da anotação humana
 │   ├── anotacao_ia/     Pacote e folha da anotação por IA
 │   ├── figuras/         Scripts das figuras e figuras finais
 │   ├── tabelas/         Tabelas do relatório
@@ -174,22 +174,65 @@ Cada pasta tem `execucao.json`, com os parâmetros, o commit e os hashes, e `ite
 
 ### 5.2. Anotar as respostas de texto
 
+Os cinco elementos do grupo anotam uma amostra de 50 respostas com RAG. Cada resposta recebe duas opiniões independentes e cada pessoa anota 20 respostas.
+
+**1. Preparar a amostra e a página.** Só é preciso uma vez, por quem coordena:
+
 **Windows PowerShell**
 
 ```powershell
-.\.venv\Scripts\python.exe -m estudo.metricas anotar --execucao texto-final
+.\.venv\Scripts\python.exe -m estudo.anotacao_humana preparar --execucao texto-final --anotadores "Francisco Veiga" "João Pires" "Lucas Silva" "Rui Esteves" "Rui Teixeira" --receber "Rui Teixeira"
 ```
 
 <details>
 <summary><b>macOS ou Linux</b></summary>
 
 ```bash
-python -m estudo.metricas anotar --execucao texto-final
+python -m estudo.anotacao_humana preparar --execucao texto-final --anotadores "Francisco Veiga" "João Pires" "Lucas Silva" "Rui Esteves" "Rui Teixeira" --receber "Rui Teixeira"
 ```
 
 </details>
 
-O comando cria `anotador_1.csv`, `anotador_2.csv` e `consenso.csv` em `estudo/paper/fidelidade/texto-final/`. Os dois anotadores preenchem as suas folhas em separado e registam depois a decisão conjunta no consenso. Para a anotação por IA, seguir a [secção 6.3](#63-anotação-por-ia).
+O sorteio usa uma semente fixa. A distribuição fica em `amostra.csv`; repetir o comando mantém-na e volta a criar a página.
+
+**2. Anotar.** Cada pessoa:
+
+1. abre `anotar.html` no browser do computador, sem instalar nada, e escolhe o seu nome;
+2. marca as 20 respostas, podendo parar e continuar no mesmo browser;
+3. cria o seu CSV no fim e envia-o em privado a quem coordena.
+
+As marcas são feitas sem consultar os colegas, a anotação por IA ou `amostra.csv`, que revela a condição de cada resposta.
+
+**3. Juntar as folhas.** Colocar os cinco CSV em `estudo/paper/fidelidade/texto-final/local/folhas/` e executar:
+
+**Windows PowerShell**
+
+```powershell
+.\.venv\Scripts\python.exe -m estudo.anotacao_humana juntar --execucao texto-final
+```
+
+<details>
+<summary><b>macOS ou Linux</b></summary>
+
+```bash
+python -m estudo.anotacao_humana juntar --execucao texto-final
+```
+
+</details>
+
+**4. Resolver os desacordos.** Se os houver, o comando cria `local/desacordos.html`. O grupo decide em conjunto, guarda `decisoes.csv` na pasta `local/` e repete o comando `juntar`. Se alguém não entregar, `--aceitar-faltas` aproveita a opinião que existe, sem a contar na concordância.
+
+| Ficheiro em `estudo/paper/fidelidade/texto-final/` | Conteúdo |
+|---|---|
+| `amostra.csv` | Respostas sorteadas e quem anota cada uma |
+| `anotador_1.csv`, `anotador_2.csv` | Primeira e segunda opinião de cada resposta; o nome está na coluna `anotador` |
+| `consenso.csv` | Decisão final, usada nas tabelas e figuras |
+| `concordancia.csv` | Acordo e kappa entre anotadores, antes da decisão conjunta, e entre o consenso e a IA |
+| `local/` | Página, folhas recebidas e decisões. Fica fora do Git |
+
+A decisão sobre uma resposta vale para todas as que têm o mesmo texto e as mesmas fontes. As respostas sem RAG recebem `N` na fidelidade, por não citarem fontes, e a sua correção não é anotada. As linhas `cobertura_*` da tabela 2 mostram a parte das respostas abrangida.
+
+Para a anotação por IA, seguir a [secção 6.3](#63-anotação-por-ia). As folhas usam estas marcas:
 
 | Coluna | Onde | O que preencher |
 |---|---|---|

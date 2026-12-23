@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anotação das respostas · Assistente da Vinha</title>
+<style>
+:root { --tinta:#23302a; --suave:#5d6b64; --linha:#d5ddd8; --fundo:#f3f6f4; --verde:#2f6b3c; --ambar:#8a5a00; --vermelho:#a3342a; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; font:17px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif; color:var(--tinta); background:var(--fundo); }
+main { max-width:900px; margin:0 auto; padding:24px 20px 60px; }
+h1 { font-size:27px; margin:8px 0; } h2 { font-size:20px; margin:0 0 6px; } h3 { font-size:17px; margin:0 0 4px; }
+p { margin:0 0 10px; } .suave { color:var(--suave); font-size:15px; }
+.caixa { background:#fff; border:1px solid var(--linha); border-radius:10px; padding:20px 22px; margin:0 0 18px; }
+button { font:inherit; color:inherit; background:#fff; border:2px solid var(--linha); border-radius:8px; padding:9px 16px; cursor:pointer; }
+button:hover:not(:disabled) { border-color:var(--verde); }
+button:focus-visible, textarea:focus-visible, a:focus-visible { outline:3px solid #6aa3d8; outline-offset:2px; }
+button:disabled { cursor:default; opacity:.55; }
+.principal { background:var(--verde); border-color:var(--verde); color:#fff; font-weight:600; }
+.nomes { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+.topo { position:sticky; top:0; z-index:2; background:#fff; border-bottom:1px solid var(--linha); }
+.topo > div { max-width:900px; margin:0 auto; padding:10px 20px; }
+.linha { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+.numeros { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+.numeros button { width:36px; height:32px; padding:0; border-width:1px; font-size:14px; }
+.numeros .feita { background:#dcebdf; border-color:var(--verde); }
+.numeros .atual { outline:3px solid var(--tinta); outline-offset:1px; font-weight:700; }
+.pergunta { font-size:20px; font-weight:600; margin:0; }
+.passo { font-weight:600; color:var(--verde); margin:26px 0 8px; font-size:18px; }
+.afirmacao { font-size:18px; margin:4px 0 14px; overflow-wrap:anywhere; }
+.trecho { background:var(--fundo); border-radius:8px; padding:12px 14px; margin:0 0 10px; font-size:15.5px; overflow-wrap:anywhere; }
+.trecho table { border-collapse:collapse; margin:6px 0; display:block; overflow-x:auto; }
+.trecho td { border:1px solid var(--linha); padding:3px 8px; background:#fff; vertical-align:top; }
+.trecho .texto { white-space:pre-wrap; } .fonte { font-size:14px; color:var(--suave); margin-bottom:6px; }
+.opcoes { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:9px; margin:8px 0 4px; }
+.opcoes button { text-align:left; padding:10px 13px; line-height:1.35; }
+.opcoes b { display:block; } .opcoes span { font-size:14px; color:var(--suave); }
+.opcoes .escolhida { border-color:var(--cor); background:var(--fundo-cor); }
+.S { --cor:var(--verde); --fundo-cor:#e4f0e6; } .parcial { --cor:var(--ambar); --fundo-cor:#fbf0da; } .N { --cor:var(--vermelho); --fundo-cor:#f9e5e2; } .erro { --cor:#3f5f7d; --fundo-cor:#e6eef5; }
+.opinioes { border:1px solid #d9b56a; background:#fdf6e6; border-radius:8px; padding:8px 13px; margin:8px 0; font-size:15.5px; }
+textarea { width:100%; font:inherit; font-size:16px; border:1px solid var(--linha); border-radius:8px; padding:9px 11px; min-height:58px; }
+.aviso { color:var(--vermelho); font-weight:600; }
+summary { cursor:pointer; font-weight:600; } ul,ol { margin:6px 0 10px; padding-left:22px; } li { margin-bottom:5px; }
+.regras td { padding:5px 14px 5px 0; vertical-align:top; } .regras td:first-child { font-weight:700; white-space:nowrap; }
+</style>
+</head>
+<body>
+<header class="topo" id="topo" hidden><div>
+  <div class="linha"><strong id="quem"></strong><span class="suave" id="progresso" aria-live="polite"></span><button id="ver-regras">Ver regras</button></div>
+  <nav class="numeros" id="numeros" aria-label="Respostas"></nav>
+</div></header>
+<main id="pagina">
+  <h1>A página não carregou</h1>
+  <p>Abre o ficheiro <b>anotar.html</b> no Chrome ou no Edge, no computador. As pré-visualizações do VS Code, do Google Drive ou do telemóvel não funcionam.</p>
+  <p class="suave">O ficheiro anotacao_humana_modelo.html é só o modelo e não tem respostas. A página para anotar fica em estudo/paper/fidelidade/texto-final/local/anotar.html.</p>
+</main>
+<template id="regras">
+  <h2>Como marcar</h2>
+  <table class="regras">
+    <tr><td>Apoia tudo</td><td>Tudo o que a afirmação diz está no excerto citado, mesmo que por outras palavras.</td></tr>
+    <tr><td>Só em parte</td><td>Uma parte está no excerto e outra não: um dado a mais, um exagero ou uma mistura com outro assunto.</td></tr>
+    <tr><td>Não apoia</td><td>O essencial não está no excerto, ou o excerto diz o contrário.</td></tr>
+  </table>
+  <h3>Exemplos inventados</h3>
+  <p>Excerto: «O tratamento faz-se à floração e repete-se 14 dias depois.»</p>
+  <ul>
+    <li>«Deve tratar-se na altura da floração.» → <b>Apoia tudo</b></li>
+    <li>«Trata-se à floração e repete-se após chuva forte.» → <b>Só em parte</b> (a chuva não está lá)</li>
+    <li>«O tratamento faz-se à vindima.» → <b>Não apoia</b></li>
+  </ul>
+  <h3>Três regras</h3>
+  <ol>
+    <li>Avalia pelo que está no excerto, não pelo que sabes sobre o tema.</li>
+    <li>Não fales das respostas com os colegas antes de todos enviarem.</li>
+    <li>Não consultes a anotação feita por IA nem o ficheiro amostra.csv, e não peças a uma IA que marque.</li>
+  </ol>
+</template>
+<script id="dados" type="application/json">__DADOS__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("dados").textContent);
+const desacordos = D.modo === "desacordos";
+const pagina = document.getElementById("pagina"), topo = document.getElementById("topo");
+const MARCAS = [["S", "Apoia tudo", "Está tudo no excerto"], ["parcial", "Só em parte", "Uma parte não está lá"], ["N", "Não apoia", "Não está lá ou é o contrário"]];
+const ERROS = [["inventado", "Inventado", "Não há nada assim no excerto"], ["fonte_errada", "Fonte errada", "É de outro documento, doença ou situação"],
+  ["desatualizado", "Desatualizado", "Já foi verdade, mas deixou de ser"], ["outro", "Outro", "Distorce, exagera ou não encaixa nos anteriores"]];
+const NOMES = Object.fromEntries([...MARCAS, ...ERROS, ["sem_citacao", "Sem fonte citada"]].map(o => [o[0], o[1]]));
+let pessoa = null, estado = {}, atual = 0, guardou = true;
+
+function el(tipo, atributos = {}, ...filhos) {
+  const e = document.createElement(tipo);
+  for (const [k, v] of Object.entries(atributos)) {
+    if (k === "onclick" || k === "oninput") e[k] = v; else if (v === true) e.setAttribute(k, ""); else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  e.append(...filhos.filter(f => f != null));
+  return e;
+}
+const chave = () => `anotacao-vinha:${D.modo}:${D.versao}:${pessoa.nome}`;
+function guardar() {
+  try { localStorage.setItem(chave(), JSON.stringify({ estado, atual })); guardou = true; } catch { guardou = false; }
+}
+function marca(cod) {
+  const r = D.respostas[cod], m = estado[cod] ??= { afirmacoes: {}, correta: "", nota: "" };
+  for (const [n, v] of Object.entries(r.fixos.afirmacoes)) m.afirmacoes[n] = { ...v };
+  if (r.fixos.correta) m.correta = r.fixos.correta;
+  return m;
+}
+function faltas(cod) {
+  const m = marca(cod), lista = [];
+  for (const a of D.respostas[cod].afirmacoes) {
+    const x = m.afirmacoes[a.numero];
+    if (!x?.suportada) lista.push(`marcar a afirmação ${a.numero}`);
+    else if (x.suportada !== "S" && !x.tipo_erro) lista.push(`escolher o tipo de erro da afirmação ${a.numero}`);
+  }
+  if (!m.correta) lista.push("dizer se a resposta está certa");
+  return lista;
+}
+const completa = cod => faltas(cod).length === 0;
+
+function inicio() {
+  topo.hidden = true;
+  const nomes = el("div", { class: "nomes" }, ...D.pessoas.map(p => el("button", { class: desacordos ? "principal" : "", onclick: () => entrar(p) }, desacordos ? "Começar" : p.nome)));
+  pagina.replaceChildren(
+    el("h1", {}, desacordos ? "Resolver os desacordos" : "Anotação das respostas do assistente"),
+    el("div", { class: "caixa" },
+      ...(desacordos ? [
+        el("p", {}, `Há ${D.pessoas[0].codigos.length} respostas em que os dois anotadores marcaram coisas diferentes. Em cada uma aparecem as duas opiniões; o grupo decide só os pontos em desacordo.`),
+        el("p", {}, "No fim, a página cria o ficheiro decisoes.csv.")
+      ] : [
+        el("p", {}, "O assistente respondeu a perguntas sobre doenças da vinha e indicou os excertos em que se baseou. A tua tarefa é verificar duas coisas em cada resposta:"),
+        el("ol", {}, el("li", {}, "O que ele afirma está mesmo nos excertos?"), el("li", {}, "A resposta, no conjunto, está certa?")),
+        el("p", {}, "Podes parar e continuar depois, neste computador e neste browser. As marcas ficam guardadas."),
+        el("h2", {}, "Escolhe o teu nome para começar")]),
+      nomes),
+    ...(desacordos ? [] : [el("div", { class: "caixa" }, document.getElementById("regras").content.cloneNode(true))]));
+  scrollTo(0, 0);
+}
+function entrar(p) {
+  pessoa = p; estado = {}; atual = 0;
+  try { const g = JSON.parse(localStorage.getItem(chave())); if (g) { estado = g.estado; atual = g.atual; } } catch { guardou = false; }
+  topo.hidden = false;
+  document.getElementById("quem").textContent = desacordos ? "Desacordos" : p.nome;
+  mostrar(atual);
+}
+function atualizarTopo() {
+  const cods = pessoa.codigos, feitas = cods.filter(completa).length;
+  document.getElementById("progresso").textContent = `${feitas} de ${cods.length} completas` + (guardou ? "" : " · ATENÇÃO: este browser não está a guardar; não feches a página antes de exportar");
+  document.getElementById("numeros").replaceChildren(...cods.map((c, i) => el("button", {
+    class: (completa(c) ? "feita " : "") + (i === atual ? "atual" : ""), "aria-current": i === atual ? "true" : null,
+    "aria-label": `Resposta ${i + 1}${completa(c) ? ", completa" : ", por completar"}`, onclick: () => mostrar(i) }, String(i + 1))));
+}
+function opcoes(lista, valor, bloqueado, classe, escolher) {
+  return el("div", { class: "opcoes" }, ...lista.map(([v, titulo, texto]) => el("button", {
+    class: `${classe ?? v} ${v === valor ? "escolhida" : ""}`, "aria-pressed": String(v === valor), disabled: bloqueado, onclick: () => escolher(v)
+  }, el("b", {}, (v === valor ? "✓ " : "") + titulo), el("span", {}, texto))));
+}
+function opinioes(cod, campo) {
+  const lista = D.respostas[cod].opinioes?.[campo];
+  if (!lista) return null;
+  return el("div", { class: "opinioes" }, ...lista.map(o => el("div", {}, el("b", {}, o.nome + ": "),
+    (campo === "correta" ? (o.marca === "S" ? "Sim" : "Não") : NOMES[o.marca]) + (o.erro ? ` (${NOMES[o.erro]})` : ""))));
+}
+function textoTrecho(texto) {
+  const caixa = el("div"); let solto = [], linhas = [];
+  const limpar = t => t.replace(/<br\s*\/?>/gi, "\n").replace(/\*\*|__/g, "").replace(/^#{1,6}\s*/, "");
+  const fechar = () => {
+    const corrido = solto.join("\n").trim();
+    if (corrido) caixa.append(el("div", { class: "texto" }, corrido));
+    if (linhas.length) caixa.append(el("table", {}, el("tbody", {}, ...linhas.map(l => el("tr", {}, ...l.map(c => el("td", {}, c)))))));
+    solto = []; linhas = [];
+  };
+  for (const l of texto.split("\n")) {
+    const tabela = /^\s*\|.*\|\s*$/.test(l);
+    if (tabela) {
+      if (solto.length) fechar();
+      const celulas = l.trim().slice(1, -1).split("|").map(c => limpar(c.trim()));
+      if (!celulas.every(c => /^:?-*:?$/.test(c))) linhas.push(celulas);
+    } else { if (linhas.length) fechar(); solto.push(limpar(l)); }
+  }
+  fechar();
+  return caixa;
+}
+function mostrar(i, manter = false) {
+  atual = i; guardar();
+  const cod = pessoa.codigos[i], r = D.respostas[cod], m = marca(cod), y = scrollY;
+  const mudar = f => { f(); guardar(); mostrar(i, true); };
+  const partes = r.afirmacoes.map(a => {
+    const x = m.afirmacoes[a.numero] ?? {}, fixa = a.numero in r.fixos.afirmacoes;
+    return el("section", { class: "caixa" },
+      el("h3", {}, r.afirmacoes.length > 1 ? `Afirmação ${a.numero} de ${r.afirmacoes.length}` : "O assistente afirma"),
+      el("p", { class: "afirmacao" }, "«" + a.texto + "»"),
+      a.cortada ? el("p", { class: "suave" }, "A afirmação foi cortada pelo limite de tamanho. Avalia só o que está escrito.") : null,
+      el("h3", {}, a.trechos.length > 1 ? "Excertos que ele citou" : "Excerto que ele citou"),
+      ...(a.trechos.length ? a.trechos.map(t => el("div", { class: "trecho" },
+        el("div", { class: "fonte" }, `${t.titulo} (${t.doc}), página ${t.pagina} `,
+          /^https?:/.test(t.url) ? el("a", { href: `${t.url}#page=${t.pagina}`, target: "_blank", rel: "noopener" }, "abrir o documento") : null),
+        textoTrecho(t.texto))) : [el("p", {}, "Nenhum. Por regra, conta como «Não apoia».")]),
+      opinioes(cod, a.numero),
+      el("p", { class: "passo" }, a.trechos.length > 1 ? "Os excertos apoiam o que ele afirma?" : "O excerto apoia o que ele afirma?"),
+      opcoes(MARCAS, x.suportada, fixa, null, v => mudar(() => { m.afirmacoes[a.numero] = { suportada: v, tipo_erro: v === "S" ? "" : x.tipo_erro ?? "" }; })),
+      x.suportada && x.suportada !== "S" && a.trechos.length ? el("div", {}, el("p", { class: "passo" }, "Que tipo de erro é?"),
+        opcoes(ERROS, x.tipo_erro, fixa, "erro", v => mudar(() => { m.afirmacoes[a.numero] = { ...x, tipo_erro: v }; }))) : null,
+      desacordos && fixa ? el("p", { class: "suave" }, "Os dois anotadores concordaram neste ponto.") : null);
+  });
+  const nota = el("textarea", { id: "nota", oninput: e => { m.nota = e.target.value; guardar(); } });
+  nota.value = m.nota;
+  const ultima = i === pessoa.codigos.length - 1;
+  pagina.replaceChildren(
+    el("p", { class: "suave" }, `Resposta ${i + 1} de ${pessoa.codigos.length} · código ${cod}`),
+    el("div", { class: "caixa" }, el("p", { class: "suave" }, "Pergunta feita ao assistente"), el("p", { class: "pergunta" }, r.pergunta)),
+    el("h2", {}, "1. Verificar o que ele afirma"), ...partes,
+    el("h2", {}, "2. Avaliar a resposta no conjunto"),
+    el("section", { class: "caixa" },
+      el("h3", {}, "Resposta de referência"), el("p", {}, r.referencia),
+      r.sem_resposta ? el("p", { class: "suave" }, "Os documentos disponíveis não respondem a esta pergunta. Se o assistente deu a informação na mesma, a resposta não está certa.") : null,
+      opinioes(cod, "correta"),
+      el("p", { class: "passo" }, "Comparada com a referência, a resposta está certa e completa?"),
+      opcoes([["S", "Sim", "Responde ao que foi perguntado e não falta nada importante"], ["N", "Não", "Está errada, incompleta ou responde a outra coisa"]],
+        m.correta, "correta" in r.fixos, null, v => mudar(() => { m.correta = v; }))),
+    ...(r.notas?.length ? [el("div", { class: "caixa" }, el("h3", {}, "Notas dos anotadores"), ...r.notas.map(n => el("p", {}, n)))] : []),
+    el("div", { class: "caixa" }, el("label", { for: "nota" }, el("b", {}, "Dúvidas ou comentários "), el("span", { class: "suave" }, "(opcional)")), nota),
+    el("div", { class: "linha" },
+      el("button", { disabled: i === 0, onclick: () => mostrar(i - 1) }, "← Anterior"),
+      el("button", { class: "principal", onclick: () => ultima ? fim() : mostrar(i + 1) }, ultima ? "Terminar" : "Seguinte →")));
+  atualizarTopo();
+  scrollTo(0, manter ? y : 0);
+}
+function fim() {
+  const porFazer = pessoa.codigos.map((c, i) => [c, i]).filter(([c]) => !completa(c));
+  pagina.replaceChildren(
+    el("h1", {}, porFazer.length ? "Ainda falta um bocadinho" : "Está tudo marcado"),
+    el("div", { class: "caixa" }, ...(porFazer.length ? [
+      el("p", {}, "Carrega numa resposta para a completar:"),
+      el("ul", {}, ...porFazer.map(([c, i]) => el("li", {}, el("button", { onclick: () => mostrar(i) }, `Resposta ${i + 1}`), " " + faltas(c).join("; "))))
+    ] : [
+      el("ol", {}, el("li", {}, "Carrega no botão para criar o teu ficheiro."),
+        el("li", {}, desacordos ? "Guarda-o na pasta local, ao lado desta página, e volta a correr o comando juntar."
+          : `Envia o ficheiro ${pessoa.ficheiro} em mensagem privada${D.receber ? " a " + D.receber : ""}. Não o envies para o grupo.`),
+        desacordos ? null : el("li", {}, "Não o abras no Excel, para não estragar o formato.")),
+      el("button", { class: "principal", onclick: exportar }, `Criar ${pessoa.ficheiro}`),
+      el("p", { class: "suave", id: "criado", role: "status" })])),
+    el("button", { onclick: () => mostrar(atual) }, "← Voltar às respostas"));
+  atualizarTopo(); scrollTo(0, 0);
+}
+function exportar() {
+  const csv = v => /[",;\r\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v;
+  const linhas = [["versao", "anotador", "codigo", "afirmacao", "suportada", "tipo_erro", "resposta_correta", "nota"]];
+  for (const c of pessoa.codigos) {
+    const m = marca(c);
+    for (const a of D.respostas[c].afirmacoes) {
+      const x = m.afirmacoes[a.numero], primeira = a.numero === "1";
+      linhas.push([D.versao, pessoa.nome, c, a.numero, x.suportada, x.tipo_erro, primeira ? m.correta : "", primeira ? m.nota.trim() : ""]);
+    }
+  }
+  const url = URL.createObjectURL(new Blob(["\ufeff" + linhas.map(l => l.map(csv).join(",")).join("\r\n") + "\r\n"], { type: "text/csv" }));
+  el("a", { href: url, download: pessoa.ficheiro }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  document.getElementById("criado").textContent = `O ficheiro ${pessoa.ficheiro} foi para a pasta das transferências.`;
+}
+document.getElementById("ver-regras").onclick = () => {
+  const aberta = document.getElementById("caixa-regras");
+  if (aberta) { aberta.remove(); return; }
+  pagina.prepend(el("div", { class: "caixa", id: "caixa-regras" }, document.getElementById("regras").content.cloneNode(true)));
+  scrollTo(0, 0);
+};
+inicio();
+</script>
+</body>
+</html>
