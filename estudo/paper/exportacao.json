@@ -22,9 +22,9 @@
   ],
   "ficheiros_sha256": {
     "estudo/metricas.py": "3af004f5bc3e0f3d74927e713e7f37a2e875f0ead5af62e9caa407a7eb68be47",
-    "estudo/paper/anotacao_ia/texto-final/anotador_1.csv": null,
-    "estudo/paper/anotacao_ia/texto-final/anotador_2.csv": null,
-    "estudo/paper/anotacao_ia/texto-final/consenso.csv": "657bf8b12b8ceaded7010822a1bacab259e6e95c5306f9c5cddc301769f6ce97",
+    "estudo/paper/fidelidade/texto-final/anotador_1.csv": "b11ccee29f2866ccaa9d53161ab31cfe36d1001aba00d3d9ea1421a9ad8778f0",
+    "estudo/paper/fidelidade/texto-final/anotador_2.csv": "fcaa6b5683fe278d8a3e824e479d41c38779c1e5776a0c06c83124195b77fb5e",
+    "estudo/paper/fidelidade/texto-final/consenso.csv": "0975be06bb9610d7bc6df1e65315afc9e4549d076863ea2ca1f930833096258d",
     "estudo/dados/perguntas/passagens_fonte.csv": "2563719a6c4a43b671e7a568c6e102e9949efc246533e9a208352520a0e04365"
   }
 }

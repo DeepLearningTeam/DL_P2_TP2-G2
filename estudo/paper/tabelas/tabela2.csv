@@ -1,8 +1,8 @@
 ﻿execucao,split,condicao,modelo,seed,temperatura,metrica,valor,ic95_inf,ic95_sup,n_unidades,unidade
-texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,cobertura_fidelidade,1.0,,,58,afirmacao
-texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,n_anotadas_fidelidade,58,,,58,afirmacao
-texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,cobertura_correcao_resposta,1.0,,,39,resposta
-texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,n_anotadas_correcao_resposta,39,,,39,resposta
+texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,cobertura_fidelidade,0.5172413793103449,,,58,afirmacao
+texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,n_anotadas_fidelidade,30,,,58,afirmacao
+texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,cobertura_correcao_resposta,0.48717948717948717,,,39,resposta
+texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,n_anotadas_correcao_resposta,19,,,39,resposta
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,recusa_indevida,0.3333333333333333,0.13333333333333333,0.6,15,pergunta
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,recusa_indevida_tipo_epidemiologia,0.0,0.0,0.0,3,pergunta
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,recusa_indevida_motivo_geracao,0.06666666666666667,0.0,0.2,15,pergunta
@@ -18,8 +18,8 @@ texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,consistencia_acao,1.0,1.0,1
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,cobertura_consistencia_fontes,0.5416666666666666,0.3333333333333333,0.75,24,pergunta
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,consistencia_fontes,0.6666666666666666,0.46153846153846156,0.8461538461538461,13,pergunta
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,cobertura_anotacao_classe,0.0,0.0,0.0,13,pergunta
-texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,fidelidade,0.3103448275862069,0.09090909090909091,0.5,13,pergunta
-texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,correcao_resposta,0.3076923076923077,0.10256410256410256,0.5384615384615384,13,pergunta
+texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,fidelidade,0.5333333333333333,0.3333333333333333,0.7501893939393938,13,pergunta
+texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,correcao_resposta,0.5263157894736842,0.3125,0.7083333333333334,13,pergunta
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,recusa_indevida_tipo_estimativa_risco,0.3333333333333333,0.0,1.0,3,pergunta
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,recusa_indevida_tipo_medida_preventiva,0.3333333333333333,0.0,1.0,3,pergunta
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,recusa_indevida_tipo_tratamento,0.0,,,1,pergunta
@@ -34,6 +34,7 @@ texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,recusa_correta_motivo_simil
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,recusa_correta_tipo_sintomas,0.0,,,1,pergunta
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,recusa_correta_tipo_tratamento,0.8,0.4,1.0,5,pergunta
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,recusa_correta_tipo_medida_sanitaria,0.0,,,1,pergunta
+texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.7,kappa_cohen,0.3587786259541985,,,21,afirmacao
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.0,cobertura_fidelidade,1.0,,,66,afirmacao
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.0,n_anotadas_fidelidade,66,,,66,afirmacao
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.0,cobertura_correcao_resposta,1.0,,,39,resposta
@@ -53,8 +54,8 @@ texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.0,consistencia_acao,1.0,1.0,1
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.0,cobertura_consistencia_fontes,0.5416666666666666,0.3333333333333333,0.75,24,pergunta
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.0,consistencia_fontes,1.0,1.0,1.0,13,pergunta
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.0,cobertura_anotacao_classe,0.0,0.0,0.0,13,pergunta
-texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.0,fidelidade,0.36363636363636365,0.125,0.55,13,pergunta
-texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.0,correcao_resposta,0.3076923076923077,0.07692307692307693,0.5384615384615384,13,pergunta
+texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.0,fidelidade,0.6818181818181818,0.4444444444444444,0.8636363636363636,13,pergunta
+texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.0,correcao_resposta,0.5384615384615384,0.23076923076923078,0.7692307692307693,13,pergunta
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.0,recusa_indevida_tipo_estimativa_risco,0.3333333333333333,0.0,1.0,3,pergunta
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.0,recusa_indevida_tipo_medida_preventiva,0.3333333333333333,0.0,1.0,3,pergunta
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.0,recusa_indevida_tipo_tratamento,0.0,,,1,pergunta
@@ -69,10 +70,11 @@ texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.0,recusa_correta_motivo_simil
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.0,recusa_correta_tipo_sintomas,0.0,,,1,pergunta
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.0,recusa_correta_tipo_tratamento,0.8,0.4,1.0,5,pergunta
 texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.0,recusa_correta_tipo_medida_sanitaria,0.0,,,1,pergunta
+texto-final,teste,llm_cnn_rag,qwen3:1.7b-q4_K_M,,0.0,kappa_cohen,0.33333333333333337,,,22,afirmacao
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.7,cobertura_fidelidade,1.0,,,54,afirmacao
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.7,n_anotadas_fidelidade,54,,,54,afirmacao
-texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.7,cobertura_correcao_resposta,1.0,,,53,resposta
-texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.7,n_anotadas_correcao_resposta,53,,,53,resposta
+texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.7,cobertura_correcao_resposta,0.0,,,53,resposta
+texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.7,n_anotadas_correcao_resposta,0,,,53,resposta
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.7,recusa_indevida,0.26666666666666666,0.1111111111111111,0.4444444444444444,15,pergunta
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.7,recusa_indevida_tipo_epidemiologia,0.2222222222222222,0.0,0.6666666666666666,3,pergunta
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.7,recusa_indevida_motivo_geracao,0.26666666666666666,0.1111111111111111,0.4444444444444444,15,pergunta
@@ -82,7 +84,6 @@ texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.7,fora_tema,0.0,0.0,0.0,24,pergun
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.7,consistencia_acao,0.75,0.6111111111111112,0.8611111111111112,24,pergunta
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.7,cobertura_anotacao_classe,0.0,0.0,0.0,22,pergunta
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.7,fidelidade,0.0,0.0,0.0,22,pergunta
-texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.7,correcao_resposta,0.07547169811320754,0.0,0.19230769230769232,22,pergunta
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.7,recusa_indevida_tipo_estimativa_risco,0.3333333333333333,0.0,1.0,3,pergunta
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.7,recusa_indevida_tipo_medida_preventiva,0.5555555555555556,0.3333333333333333,0.6666666666666666,3,pergunta
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.7,recusa_indevida_tipo_tratamento,0.3333333333333333,,,1,pergunta
@@ -98,8 +99,8 @@ texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.7,recusa_correta_tipo_tratamento,
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.7,recusa_correta_tipo_medida_sanitaria,0.3333333333333333,,,1,pergunta
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,cobertura_fidelidade,1.0,,,49,afirmacao
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,n_anotadas_fidelidade,49,,,49,afirmacao
-texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,cobertura_correcao_resposta,1.0,,,49,resposta
-texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,n_anotadas_correcao_resposta,49,,,49,resposta
+texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,cobertura_correcao_resposta,0.0,,,49,resposta
+texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,n_anotadas_correcao_resposta,0,,,49,resposta
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,recusa_indevida,0.35555555555555557,0.13333333333333333,0.6,15,pergunta
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,recusa_indevida_tipo_epidemiologia,0.3333333333333333,0.0,1.0,3,pergunta
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,recusa_indevida_motivo_geracao,0.35555555555555557,0.13333333333333333,0.6,15,pergunta
@@ -109,7 +110,6 @@ texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,fora_tema,0.0,0.0,0.0,24,pergun
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,consistencia_acao,0.9166666666666666,0.8055555555555556,1.0,24,pergunta
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,cobertura_anotacao_classe,0.0,0.0,0.0,18,pergunta
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,fidelidade,0.0,0.0,0.0,18,pergunta
-texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,correcao_resposta,0.08163265306122448,0.0,0.20010204081632646,18,pergunta
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,recusa_indevida_tipo_estimativa_risco,0.3333333333333333,0.0,1.0,3,pergunta
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,recusa_indevida_tipo_medida_preventiva,0.6666666666666666,0.0,1.0,3,pergunta
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,recusa_indevida_tipo_tratamento,0.3333333333333333,,,1,pergunta
@@ -123,10 +123,10 @@ texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,recusa_correta_motivo_geracao,0
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,recusa_correta_tipo_sintomas,0.0,,,1,pergunta
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,recusa_correta_tipo_tratamento,0.3333333333333333,0.0,0.7333333333333333,5,pergunta
 texto-final,teste,llm_cnn,qwen3:1.7b-q4_K_M,,0.0,recusa_correta_tipo_medida_sanitaria,0.6666666666666666,,,1,pergunta
-texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,cobertura_fidelidade,1.0,,,75,afirmacao
-texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,n_anotadas_fidelidade,75,,,75,afirmacao
-texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,cobertura_correcao_resposta,1.0,,,56,resposta
-texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,n_anotadas_correcao_resposta,56,,,56,resposta
+texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,cobertura_fidelidade,0.52,,,75,afirmacao
+texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,n_anotadas_fidelidade,39,,,75,afirmacao
+texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,cobertura_correcao_resposta,0.5,,,56,resposta
+texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,n_anotadas_correcao_resposta,28,,,56,resposta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,recusa_indevida,0.15555555555555556,0.0,0.3333333333333333,15,pergunta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,recusa_indevida_tipo_epidemiologia,0.0,0.0,0.0,3,pergunta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,recusa_indevida_motivo_geracao,0.15555555555555556,0.0,0.3333333333333333,15,pergunta
@@ -141,8 +141,8 @@ texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,consistencia_acao,0.
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,cobertura_consistencia_fontes,0.7222222222222222,0.5416666666666666,0.8753472222222219,24,pergunta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,consistencia_fontes,0.6730769230769231,0.5192307692307693,0.8270833333333332,18,pergunta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,cobertura_anotacao_classe,0.0,0.0,0.0,21,pergunta
-texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,fidelidade,0.32,0.14515544647031325,0.4933417721518987,21,pergunta
-texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,correcao_resposta,0.3392857142857143,0.16363636363636364,0.5,21,pergunta
+texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,fidelidade,0.48717948717948717,0.31815410199556543,0.6585504434589801,21,pergunta
+texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,correcao_resposta,0.42857142857142855,0.25,0.5862576064908721,21,pergunta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,recusa_indevida_tipo_estimativa_risco,0.1111111111111111,0.0,0.3333333333333333,3,pergunta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,recusa_indevida_tipo_medida_preventiva,0.0,0.0,0.0,3,pergunta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,recusa_indevida_tipo_tratamento,0.0,,,1,pergunta
@@ -156,10 +156,11 @@ texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,recusa_correta_motiv
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,recusa_correta_tipo_sintomas,0.0,,,1,pergunta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,recusa_correta_tipo_tratamento,0.3333333333333333,0.0,0.7333333333333333,5,pergunta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,recusa_correta_tipo_medida_sanitaria,0.0,,,1,pergunta
-texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,cobertura_fidelidade,1.0,,,91,afirmacao
-texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,n_anotadas_fidelidade,91,,,91,afirmacao
-texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,cobertura_correcao_resposta,1.0,,,57,resposta
-texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,n_anotadas_correcao_resposta,57,,,57,resposta
+texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.7,kappa_cohen,0.07964601769911504,,,13,afirmacao
+texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,cobertura_fidelidade,0.8241758241758241,,,91,afirmacao
+texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,n_anotadas_fidelidade,75,,,91,afirmacao
+texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,cobertura_correcao_resposta,0.8421052631578947,,,57,resposta
+texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,n_anotadas_correcao_resposta,48,,,57,resposta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,recusa_indevida,0.13333333333333333,0.0,0.3333333333333333,15,pergunta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,recusa_indevida_tipo_epidemiologia,0.0,0.0,0.0,3,pergunta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,recusa_indevida_motivo_geracao,0.13333333333333333,0.0,0.3333333333333333,15,pergunta
@@ -174,8 +175,8 @@ texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,consistencia_acao,1.
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,cobertura_consistencia_fontes,0.7916666666666666,0.625,0.9166666666666666,24,pergunta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,consistencia_fontes,0.7894736842105263,0.6491228070175439,0.9298245614035088,19,pergunta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,cobertura_anotacao_classe,0.0,0.0,0.0,19,pergunta
-texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,fidelidade,0.34065934065934067,0.17035984848484848,0.5098247809762202,19,pergunta
-texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,correcao_resposta,0.3684210526315789,0.15789473684210525,0.5789473684210527,19,pergunta
+texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,fidelidade,0.6666666666666666,0.49230769230769234,0.8194444444444444,19,pergunta
+texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,correcao_resposta,0.5416666666666666,0.3191489361702128,0.7551020408163265,19,pergunta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,recusa_indevida_tipo_estimativa_risco,0.0,0.0,0.0,3,pergunta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,recusa_indevida_tipo_medida_preventiva,0.0,0.0,0.0,3,pergunta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,recusa_indevida_tipo_tratamento,0.0,,,1,pergunta
@@ -189,5 +190,6 @@ texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,recusa_correta_motiv
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,recusa_correta_tipo_sintomas,0.0,,,1,pergunta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,recusa_correta_tipo_tratamento,0.2,0.0,0.6,5,pergunta
 texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,recusa_correta_tipo_medida_sanitaria,0.0,,,1,pergunta
-texto-final,teste,llm_cnn_rag - llm_cnn,,,0.0,diferenca_fidelidade_emparelhada,0.21428571428571427,0.07142857142857142,0.36363636363636365,9,pergunta
-texto-final,teste,llm_cnn_rag - llm_cnn,,,0.7,diferenca_fidelidade_emparelhada,0.32727272727272727,0.0975609756097561,0.5319234728894989,12,pergunta
+texto-final,teste,llm_rag_sem_limiar,qwen3:1.7b-q4_K_M,,0.0,kappa_cohen,0.12571428571428572,,,17,afirmacao
+texto-final,teste,llm_cnn_rag - llm_cnn,,,0.0,diferenca_fidelidade_emparelhada,0.5714285714285714,0.2727272727272727,0.8235294117647058,9,pergunta
+texto-final,teste,llm_cnn_rag - llm_cnn,,,0.7,diferenca_fidelidade_emparelhada,0.5172413793103449,0.333,0.7142857142857143,12,pergunta

@@ -1,0 +1,5 @@
+﻿comparacao,campo,n,acordo,kappa_cohen
+anotador 1 e anotador 2,suportada,73,0.547945205479452,0.2857989919952564
+anotador 1 e anotador 2,resposta_correta,50,0.82,0.63884430176565
+consenso humano e IA,suportada,73,0.5753424657534246,0.37744154057771656
+consenso humano e IA,resposta_correta,50,0.82,0.6256239600665556
