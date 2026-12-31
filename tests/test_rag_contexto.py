@@ -139,7 +139,11 @@ class ContextoTest(unittest.TestCase):
     def test_corte_decide_a_recusa_e_a_geracao_recebe_as_mesmas_passagens_que_sem_corte(self):
         forte = {**PASSAGEM, "id": "forte", "similaridade": 0.95}
         fracas = [{**PASSAGEM, "id": f"fraca-{n}", "similaridade": 0.3} for n in range(4)]
-        for recuperadas, esperado in (([forte, *fracas], "resposta"), (fracas, "recusa")):
+        posterior_forte = {**PASSAGEM, "id": "posterior-forte", "similaridade": 0.95}
+        for recuperadas, esperado in (
+            ([forte, *fracas], "resposta"),
+            ([fracas[0], posterior_forte, *fracas[1:]], "recusa"),
+        ):
             candidatos_por_modo = {}
             for modo in ("llm_rag_sem_limiar", "llm_cnn_rag"):
                 with self.subTest(modo=modo, esperado=esperado), \
@@ -151,7 +155,7 @@ class ContextoTest(unittest.TestCase):
                     if gerar.called:
                         candidatos_por_modo[modo] = gerar.call_args.args[2]
             if esperado == "resposta":
-                self.assertEqual(len(candidatos_por_modo["llm_cnn_rag"]), 5)
+                self.assertEqual(len(candidatos_por_modo["llm_cnn_rag"]), 1)
                 self.assertEqual(candidatos_por_modo["llm_cnn_rag"], candidatos_por_modo["llm_rag_sem_limiar"])
             else:
                 self.assertNotIn("llm_cnn_rag", candidatos_por_modo)

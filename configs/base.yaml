@@ -16,7 +16,7 @@ seed: 42
 historico_turnos: 6
 
 # As passagens nunca atravessam páginas do PDF.
-top_k: 5
+top_k: 1
 chunk_carateres: 1200
 sobreposicao: 200
 confianca_visual_minima: 0.55

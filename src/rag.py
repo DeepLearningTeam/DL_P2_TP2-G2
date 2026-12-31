@@ -334,13 +334,14 @@ def responder(pergunta, modo, historico=(), imagem=None, *, config=None, regista
             # A mesma pergunta repetida (por exemplo, noutro modo) não se junta a si própria.
             consulta = f"{anterior} {pergunta}"
         recuperadas = recuperar(config, consulta)
-        # O limiar decide se se responde. Quando se responde, a geração recebe as mesmas passagens
-        # que a condição sem limiar, pelo que as duas condições diferem só na política de recusa.
-        sustentada = not config.recusa_reforcada or any(
-            p["similaridade"] >= config.limiar_reranker for p in recuperadas
+        # O limiar aplica-se apenas ao melhor excerto reordenado. Não basta que um
+        # excerto posterior passe; só o primeiro é enviado à geração.
+        sustentada = not config.recusa_reforcada or bool(
+            recuperadas
+            and recuperadas[0]["similaridade"] >= config.limiar_reranker
         )
         if sustentada:
-            candidatos = dict(enumerate(recuperadas, 1))
+            candidatos = dict(enumerate(recuperadas[:config.top_k], 1))
 
     def texto_recusa():
         # O âmbito só muda o texto que acompanha a recusa.
