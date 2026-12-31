@@ -1,0 +1,25 @@
+acao,hit_passagem,id,passagem_avaliavel,rank_documento,rank_passagem,rank_pág ±0,rank_pág ±1,split,top1_doc,top1_pag,top1_score
+responder,1,Q011,True,1,1,1,1,teste,D04.pdf,30,0.8496591448783875
+responder,1,Q012,True,1,1,1,1,teste,D04.pdf,33,0.9602339863777161
+responder,1,Q013,True,1,1,1,1,teste,D05.pdf,1,0.9805834293365479
+responder,1,Q014,True,1,1,1,1,teste,D05.pdf,2,0.9533314108848572
+responder,1,Q015,True,1,1,1,1,teste,D06.pdf,2,0.9654157161712646
+responder,1,Q016,True,1,1,1,1,teste,D06.pdf,2,0.9578063488006592
+responder,1,Q017,True,1,1,1,1,teste,D06.pdf,3,0.9012707471847534
+responder,1,Q018,True,1,1,1,1,teste,D09.pdf,2,0.9884679913520813
+responder,1,Q019,True,1,1,1,1,teste,D09.pdf,4,0.7367986440658569
+responder,1,Q020,True,1,1,1,1,teste,D09.pdf,4,0.704506516456604
+responder,1,Q026,True,1,1,1,1,teste,D16.pdf,12,0.944801926612854
+responder,1,Q027,True,1,1,1,1,teste,D17.pdf,7,0.9990712404251099
+responder,0,Q028,True,1,,1,1,teste,D17.pdf,9,0.9901485443115234
+responder,0,Q029,True,5,,,5,teste,D02.pdf,5,0.609428346157074
+responder,1,Q030,True,1,1,1,1,teste,D19.pdf,10,0.7557124495506287
+recusar,,Q036,,,,,,teste,D09.pdf,14,0.009233383461833
+recusar,,Q037,,,,,,teste,D13.pdf,24,0.8370218873023987
+recusar,,Q038,,,,,,teste,D02.pdf,12,0.42151355743408203
+recusar,,Q039,,,,,,teste,D09.pdf,5,0.7651990056037903
+recusar,,Q040,,,,,,teste,D08.pdf,1,0.09694835543632507
+recusar,,Q041,,,,,,teste,D09.pdf,1,0.5203465819358826
+recusar,,Q042,,,,,,teste,D09.pdf,5,0.9894348978996277
+recusar,,Q043,,,,,,teste,D09.pdf,14,0.2576330900192261
+recusar,,Q044,,,,,,teste,D09.pdf,4,0.9440692067146301
