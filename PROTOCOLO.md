@@ -40,6 +40,8 @@ Dois anotadores fazem a revisão independente de cada resposta, um por folha, e 
 
 Os resultados preliminares do P2-D4 usam anotação por IA, guardada à parte. Os resultados finais usam a anotação humana descrita acima.
 
+**Nota de execução (dezembro de 2026).** A anotação humana foi feita por amostragem. Sortearam-se 50 respostas com RAG de textos diferentes (73 afirmações), distribuídas pelos cinco elementos do grupo, com duas opiniões independentes por resposta. O consenso foi aplicado às respostas de texto idêntico. A cobertura das afirmações é de 100% com corte e 82% sem corte a temperatura 0, e de 52% em ambas as condições a 0,7. O kappa foi calculado antes do consenso. A correção das respostas sem RAG não foi anotada.
+
 ## 5. Arquitetura e condições
 
 ```mermaid

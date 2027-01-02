@@ -375,3 +375,15 @@ O comando recusa reutilizar uma coleção já existente e não apaga dados. Se `
 **Reprodução do índice dos ensaios.** O comando usa a extração com que o grupo construiu a coleção dos ensaios: PyMuPDF4LLM 2.0 com RapidOCR, sem remover as etiquetas `<mark>` do texto. As versões estão fixadas em `requirements.txt`. Numa reconstrução de teste, o índice ficou com as mesmas 989 passagens do índice pronto: mesmo texto, mesma página e mesmo identificador. Nas 20 perguntas de validação, a recuperação devolveu as mesmas passagens pela mesma ordem. O `payloads_sha256` difere apenas no campo `estado_fonte` de D08, D13 e D15–D19, que passou de `condicional` para `sim` numa atualização posterior de `data/corpus.csv`. A pesquisa aceita os dois valores.
 
 O comando aceita ainda `--ocr off`, que usa só o texto extraível dos PDF. Essa opção produz outras passagens e não reproduz o índice dos ensaios.
+
+## 8. Contribuições
+
+Contributo de cada elemento, segundo a taxonomia CRediT.
+
+| Elemento | CRediT |
+|---|---|
+| Francisco Veiga (82066) | Conceptualization; Data curation; Investigation; Methodology; Resources; Software; Validation; Writing – review & editing |
+| João Pires (81351) | Conceptualization; Data curation; Formal analysis; Investigation; Methodology; Resources; Software; Validation; Visualization; Writing – review & editing |
+| Lucas Silva (81362) | Conceptualization; Data curation; Investigation; Methodology; Resources; Software; Validation; Writing – review & editing |
+| Rui Teixeira (77411) | Conceptualization; Data curation; Formal analysis; Investigation; Methodology; Resources; Software; Validation; Visualization; Writing – review & editing |
+| Rui Esteves (78779) | Conceptualization; Formal analysis; Resources; Software; Validation; Visualization; Writing – review & editing |
